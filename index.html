@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كورة كويز | Kora Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .pitch-bg {
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(22, 163, 74, 0.88) 0px,
+          rgba(22, 163, 74, 0.88) 44px,
+          rgba(21, 128, 61, 0.88) 44px,
+          rgba(21, 128, 61, 0.88) 88px
+        );
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      position: relative;
+    }
+    .pitch-bg::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 8%;
+      right: 8%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .pitch-bg::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 84px;
+      height: 84px;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <div id="app"></div>
+
+  <script>
+    // قاعدة بيانات اللاعبين (أرسنال، الدوري الإنجليزي، الدوري الإسباني، الأوروبي، الأهلي، منتخب مصر والأساطير)
+    const PLAYERS_DB = [
+      // أرسنال
+      { id: 'raya', name: 'دافيد رايا', en: 'David Raya', pos: 'GK', club: 'أرسنال', nation: 'إسبانيا', rating: 86 },
+      { id: 'ramsdale', name: 'آرون رامسديل', en: 'Aaron Ramsdale', pos: 'GK', club: 'ساوثهامبتون', nation: 'إنجلترا', rating: 81 },
+      { id: 'saliba', name: 'ويليام ساليبا', en: 'William Saliba', pos: 'DEF', club: 'أرسنال', nation: 'فرنسا', rating: 89 },
+      { id: 'gabriel', name: 'غابرييل ماغالهايس', en: 'Gabriel Magalhaes', pos: 'DEF', club: 'أرسنال', nation: 'البرازيل', rating: 88 },
+      { id: 'white', name: 'بن وايت', en: 'Ben White', pos: 'DEF', club: 'أرسنال', nation: 'إنجلترا', rating: 85 },
+      { id: 'timber', name: 'يوريان تيمبر', en: 'Jurrien Timber', pos: 'DEF', club: 'أرسنال', nation: 'هولندا', rating: 84 },
+      { id: 'calafiori', name: 'ريكاردو كالافيوري', en: 'Riccardo Calafiori', pos: 'DEF', club: 'أرسنال', nation: 'إيطاليا', rating: 83 },
+      { id: 'zinchenko', name: 'أولكسندر زينتشينكو', en: 'Oleksandr Zinchenko', pos: 'DEF', club: 'أرسنال', nation: 'أوكرانيا', rating: 82 },
+      { id: 'tomiyasu', name: 'تاكيهيرو تومياسو', en: 'Takehiro Tomiyasu', pos: 'DEF', club: 'أرسنال', nation: 'اليابان', rating: 81 },
+      { id: 'kiwior', name: 'ياكوب كيفيور', en: 'Jakub Kiwior', pos: 'DEF', club: 'أرسنال', nation: 'بولندا', rating: 80 },
+      { id: 'rice', name: 'ديكلان رايس', en: 'Declan Rice', pos: 'MID', club: 'أرسنال', nation: 'إنجلترا', rating: 88 },
+      { id: 'odegaard', name: 'مارتن أوديغارد', en: 'Martin Odegaard', pos: 'MID', club: 'أرسنال', nation: 'النرويج', rating: 89 },
+      { id: 'partey', name: 'توماس بارتي', en: 'Thomas Partey', pos: 'MID', club: 'أرسنال', nation: 'غانا', rating: 83 },
+      { id: 'jorginho', name: 'جورجينيو', en: 'Jorginho', pos: 'MID', club: 'أرسنال', nation: 'إيطاليا', rating: 81 },
+      { id: 'merino', name: 'ميكيل ميرينو', en: 'Mikel Merino', pos: 'MID', club: 'أرسنال', nation: 'إسبانيا', rating: 84 },
+      { id: 'nwaneri', name: 'إيثان نوانيري', en: 'Ethan Nwaneri', pos: 'MID', club: 'أرسنال', nation: 'إنجلترا', rating: 77 },
+      { id: 'saka', name: 'بوكايو ساكا', en: 'Bukayo Saka', pos: 'FWD', club: 'أرسنال', nation: 'إنجلترا', rating: 89 },
+      { id: 'martinelli', name: 'غابرييل مارتينيلي', en: 'Gabriel Martinelli', pos: 'FWD', club: 'أرسنال', nation: 'البرازيل', rating: 84 },
+      { id: 'havertz', name: 'كاي هافيرتز', en: 'Kai Havertz', pos: 'FWD', club: 'أرسنال', nation: 'ألمانيا', rating: 85 },
+      { id: 'trossard', name: 'لياندرو تروسارد', en: 'Leandro Trossard', pos: 'FWD', club: 'أرسنال', nation: 'بلجيكا', rating: 83 },
+      { id: 'jesus', name: 'غابرييل جيسوس', en: 'Gabriel Jesus', pos: 'FWD', club: 'أرسنال', nation: 'البرازيل', rating: 82 },
+      { id: 'sterling', name: 'رحيم ستيرلينغ', en: 'Raheem Sterling', pos: 'FWD', club: 'أرسنال', nation: 'إنجلترا', rating: 81 },
+
+      // الدوري الإنجليزي ونجوم أوروبا
+      { id: 'salah', name: 'محمد صلاح', en: 'Mohamed Salah', pos: 'FWD', club: 'ليفربول', nation: 'مصر', rating: 90 },
+      { id: 'alisson', name: 'أليسون بيكر', en: 'Alisson Becker', pos: 'GK', club: 'ليفربول', nation: 'البرازيل', rating: 89 },
+      { id: 'vvd', name: 'فيرجيل فان دايك', en: 'Virgil van Dijk', pos: 'DEF', club: 'ليفربول', nation: 'هولندا', rating: 90 },
+      { id: 'trent', name: 'ترينت ألكسندر أرنولد', en: 'Trent Alexander-Arnold', pos: 'DEF', club: 'ليفربول', nation: 'إنجلترا', rating: 87 },
+      { id: 'macallister', name: 'أليكسيس ماك أليستر', en: 'Alexis Mac Allister', pos: 'MID', club: 'ليفربول', nation: 'الأرجنتين', rating: 86 },
+      { id: 'szoboszlai', name: 'دومينيك سوبوسلاي', en: 'Dominik Szoboszlai', pos: 'MID', club: 'ليفربول', nation: 'المجر', rating: 84 },
+      { id: 'diaz', name: 'لويس دياز', en: 'Luis Diaz', pos: 'FWD', club: 'ليفربول', nation: 'كولومبيا', rating: 85 },
+      { id: 'nunez', name: 'داروين نونيز', en: 'Darwin Nunez', pos: 'FWD', club: 'ليفربول', nation: 'أوروغواي', rating: 82 },
+      { id: 'haaland', name: 'إيرلينغ هالاند', en: 'Erling Haaland', pos: 'FWD', club: 'مانشستر سيتي', nation: 'النرويج', rating: 91 },
+      { id: 'kdb', name: 'كيفين دي بروين', en: 'Kevin De Bruyne', pos: 'MID', club: 'مانشستر سيتي', nation: 'بلجيكا', rating: 90 },
+      { id: 'rodri', name: 'رودري', en: 'Rodri', pos: 'MID', club: 'مانشستر سيتي', nation: 'إسبانيا', rating: 91 },
+      { id: 'foden', name: 'فيل فودين', en: 'Phil Foden', pos: 'MID', club: 'مانشستر سيتي', nation: 'إنجلترا', rating: 88 },
+      { id: 'gvardiol', name: 'يوشكو غفارديول', en: 'Josko Gvardiol', pos: 'DEF', club: 'مانشستر سيتي', nation: 'كرواتيا', rating: 86 },
+      { id: 'ederson', name: 'إيدرسون', en: 'Ederson', pos: 'GK', club: 'مانشستر سيتي', nation: 'البرازيل', rating: 88 },
+      { id: 'palmer', name: 'كول بالمر', en: 'Cole Palmer', pos: 'MID', club: 'تشيلسي', nation: 'إنجلترا', rating: 87 },
+      { id: 'caicedo', name: 'مويسيس كايسيدو', en: 'Moises Caicedo', pos: 'MID', club: 'تشيلسي', nation: 'الإكوادور', rating: 84 },
+      { id: 'fernandes', name: 'برونو فرنانديز', en: 'Bruno Fernandes', pos: 'MID', club: 'مانشستر يونايتد', nation: 'البرتغال', rating: 87 },
+      { id: 'onana', name: 'أندريه أونانا', en: 'Andre Onana', pos: 'GK', club: 'مانشستر يونايتد', nation: 'الكاميرون', rating: 83 },
+      { id: 'son', name: 'سون هيونغ مين', en: 'Son Heung-min', pos: 'FWD', club: 'توتنهام', nation: 'كوريا الجنوبية', rating: 87 },
+      { id: 'isak', name: 'ألكسندر إيزاك', en: 'Alexander Isak', pos: 'FWD', club: 'نيوكاسل', nation: 'السويد', rating: 86 },
+
+      // الدوري الإسباني وأوروبا
+      { id: 'mbappe', name: 'كيليان مبابي', en: 'Kylian Mbappe', pos: 'FWD', club: 'ريال مدريد', nation: 'فرنسا', rating: 91 },
+      { id: 'vini', name: 'فينيسيوس جونيور', en: 'Vinicius Junior', pos: 'FWD', club: 'ريال مدريد', nation: 'البرازيل', rating: 90 },
+      { id: 'bellingham', name: 'جود بيلينغهام', en: 'Jude Bellingham', pos: 'MID', club: 'ريال مدريد', nation: 'إنجلترا', rating: 90 },
+      { id: 'modric', name: 'لوكا مودريتش', en: 'Luka Modric', pos: 'MID', club: 'ريال مدريد', nation: 'كرواتيا', rating: 86 },
+      { id: 'valverde', name: 'فيديريكو فالفيردي', en: 'Federico Valverde', pos: 'MID', club: 'ريال مدريد', nation: 'أوروغواي', rating: 88 },
+      { id: 'courtois', name: 'تيبو كورتوا', en: 'Thibaut Courtois', pos: 'GK', club: 'ريال مدريد', nation: 'بلجيكا', rating: 90 },
+      { id: 'rudiger', name: 'أنطونيو روديغر', en: 'Antonio Rudiger', pos: 'DEF', club: 'ريال مدريد', nation: 'ألمانيا', rating: 88 },
+      { id: 'carvajal', name: 'داني كارفاخال', en: 'Dani Carvajal', pos: 'DEF', club: 'ريال مدريد', nation: 'إسبانيا', rating: 86 },
+      { id: 'yamal', name: 'لامين يامال', en: 'Lamine Yamal', pos: 'FWD', club: 'برشلونة', nation: 'إسبانيا', rating: 87 },
+      { id: 'lewandowski', name: 'روبرت ليفاندوفسكي', en: 'Robert Lewandowski', pos: 'FWD', club: 'برشلونة', nation: 'بولندا', rating: 88 },
+      { id: 'pedri', name: 'بيدري', en: 'Pedri', pos: 'MID', club: 'برشلونة', nation: 'إسبانيا', rating: 86 },
+      { id: 'gavi', name: 'غافي', en: 'Gavi', pos: 'MID', club: 'برشلونة', nation: 'إسبانيا', rating: 84 },
+      { id: 'raphinha', name: 'رافينيا', en: 'Raphinha', pos: 'FWD', club: 'برشلونة', nation: 'البرازيل', rating: 86 },
+      { id: 'araujo', name: 'رونالد أراوخو', en: 'Ronald Araujo', pos: 'DEF', club: 'برشلونة', nation: 'أوروغواي', rating: 86 },
+      { id: 'kimmich', name: 'يوشوا كيميتش', en: 'Joshua Kimmich', pos: 'MID', club: 'بايرن ميونخ', nation: 'ألمانيا', rating: 88 },
+      { id: 'musiala', name: 'جمال موسيالا', en: 'Jamal Musiala', pos: 'MID', club: 'بايرن ميونخ', nation: 'ألمانيا', rating: 87 },
+      { id: 'kane', name: 'هاري كين', en: 'Harry Kane', pos: 'FWD', club: 'بايرن ميونخ', nation: 'إنجلترا', rating: 90 },
+      { id: 'wirtz', name: 'فلوريان فيرتز', en: 'Florian Wirtz', pos: 'MID', club: 'باير ليفركوزن', nation: 'ألمانيا', rating: 88 },
+      { id: 'lautaro', name: 'لاوتارو مارتينيز', en: 'Lautaro Martinez', pos: 'FWD', club: 'إنتر ميلان', nation: 'الأرجنتين', rating: 89 },
+      { id: 'bastoni', name: 'أليساندرو باستوني', en: 'Alessandro Bastoni', pos: 'DEF', club: 'إنتر ميلان', nation: 'إيطاليا', rating: 87 },
+      { id: 'donnarumma', name: 'جيانلويجي دوناروما', en: 'Gianluigi Donnarumma', pos: 'GK', club: 'باريس سان جيرمان', nation: 'إيطاليا', rating: 88 },
+      { id: 'hakimi', name: 'أشرف حكيمي', en: 'Achraf Hakimi', pos: 'DEF', club: 'باريس سان جيرمان', nation: 'المغرب', rating: 86 },
+
+      // الأهلي ومنتخب مصر والدوري المصري
+      { id: 'shenawy', name: 'محمد الشناوي', en: 'Mohamed El Shenawy', pos: 'GK', club: 'الأهلي', nation: 'مصر', rating: 83 },
+      { id: 'shobeir', name: 'مصطفى شوبير', en: 'Mostafa Shobeir', pos: 'GK', club: 'الأهلي', nation: 'مصر', rating: 78 },
+      { id: 'abdelmonem', name: 'محمد عبد المنعم', en: 'Mohamed Abdelmonem', pos: 'DEF', club: 'نيس', nation: 'مصر', rating: 81 },
+      { id: 'yasser', name: 'ياسر إبراهيم', en: 'Yasser Ibrahim', pos: 'DEF', club: 'الأهلي', nation: 'مصر', rating: 78 },
+      { id: 'rabia', name: 'رامي ربيعة', en: 'Ramy Rabia', pos: 'DEF', club: 'الأهلي', nation: 'مصر', rating: 78 },
+      { id: 'dari', name: 'أشرف داري', en: 'Achraf Dari', pos: 'DEF', club: 'الأهلي', nation: 'المغرب', rating: 79 },
+      { id: 'hany', name: 'محمد هاني', en: 'Mohamed Hany', pos: 'DEF', club: 'الأهلي', nation: 'مصر', rating: 77 },
+      { id: 'maaloul', name: 'علي معلول', en: 'Ali Maaloul', pos: 'DEF', club: 'الأهلي', nation: 'تونس', rating: 80 },
+      { id: 'attiyatallah', name: 'يحيى عطية الله', en: 'Yahya Attiyat Allah', pos: 'DEF', club: 'الأهلي', nation: 'المغرب', rating: 78 },
+      { id: 'emam', name: 'إمام عاشور', en: 'Emam Ashour', pos: 'MID', club: 'الأهلي', nation: 'مصر', rating: 81 },
+      { id: 'marwan', name: 'مروان عطية', en: 'Marwan Attia', pos: 'MID', club: 'الأهلي', nation: 'مصر', rating: 79 },
+      { id: 'akram', name: 'أكرم توفيق', en: 'Akram Tawfik', pos: 'MID', club: 'الأهلي', nation: 'مصر', rating: 78 },
+      { id: 'afsha', name: 'محمد مجدي أفشة', en: 'Afsha', pos: 'MID', club: 'الأهلي', nation: 'مصر', rating: 78 },
+      { id: 'solia', name: 'عمرو السولية', en: 'Amr El Solia', pos: 'MID', club: 'الأهلي', nation: 'مصر', rating: 77 },
+      { id: 'wessam', name: 'وسام أبو علي', en: 'Wessam Abou Ali', pos: 'FWD', club: 'الأهلي', nation: 'فلسطين', rating: 80 },
+      { id: 'shahat', name: 'حسين الشحات', en: 'Hussein El Shahat', pos: 'FWD', club: 'الأهلي', nation: 'مصر', rating: 79 },
+      { id: 'tau', name: 'بيرسي تاو', en: 'Percy Tau', pos: 'FWD', club: 'الأهلي', nation: 'جنوب أفريقيا', rating: 78 },
+      { id: 'reda', name: 'رضا سليم', en: 'Reda Slim', pos: 'FWD', club: 'الأهلي', nation: 'المغرب', rating: 78 },
+      { id: 'marmoush', name: 'عمر مرموش', en: 'Omar Marmoush', pos: 'FWD', club: 'آينتراخت فرانكفورت', nation: 'مصر', rating: 85 },
+      { id: 'mostafa_mohamed', name: 'مصطفى محمد', en: 'Mostafa Mohamed', pos: 'FWD', club: 'نانت', nation: 'مصر', rating: 79 },
+      { id: 'trezeguet', name: 'محمود تريزيجيه', en: 'Trezeguet', pos: 'FWD', club: 'الريان', nation: 'مصر', rating: 79 },
+      { id: 'zizo', name: 'أحمد سيد زيزو', en: 'Zizo', pos: 'MID', club: 'الزمالك', nation: 'مصر', rating: 80 },
+      { id: 'shikabala', name: 'شيكابالا', en: 'Shikabala', pos: 'FWD', club: 'الزمالك', nation: 'مصر', rating: 77 },
+
+      // أساطير الكرة
+      { id: 'messi', name: 'ليونيل ميسي', en: 'Lionel Messi', pos: 'FWD', club: 'إنتر ميامي', nation: 'الأرجنتين', rating: 94 },
+      { id: 'ronaldo', name: 'كريستيانو رونالدو', en: 'Cristiano Ronaldo', pos: 'FWD', club: 'النصر', nation: 'البرتغال', rating: 93 },
+      { id: 'ibra', name: 'زلاتان إبراهيموفيتش', en: 'Zlatan Ibrahimovic', pos: 'FWD', club: 'أسطورة', nation: 'السويد', rating: 90 },
+      { id: 'buffon', name: 'جيانلويجي بوفون', en: 'Gianluigi Buffon', pos: 'GK', club: 'أسطورة', nation: 'إيطاليا', rating: 92 },
+      { id: 'maldini', name: 'باولو مالديني', en: 'Paolo Maldini', pos: 'DEF', club: 'أسطورة', nation: 'إيطاليا', rating: 93 },
+      { id: 'zidane', name: 'زين الدين زيدان', en: 'Zinedine Zidane', pos: 'MID', club: 'أسطورة', nation: 'فرنسا', rating: 94 },
+
+      // إضافات جديدة من النجوم والأساطير
+      { id: 'neuer', name: 'مانويل نوير', en: 'Manuel Neuer', pos: 'GK', club: 'بايرن ميونخ', nation: 'ألمانيا', rating: 89 },
+      { id: 'gullit', name: 'رود خوليت', en: 'Ruud Gullit', pos: 'MID', club: 'أسطورة', nation: 'هولندا', rating: 92 },
+      { id: 'r9', name: 'رونالدو نازاريو', en: 'Ronaldo Nazario', pos: 'FWD', club: 'أسطورة', nation: 'البرازيل', rating: 95 },
+      { id: 'iniesta', name: 'أندريس إنييستا', en: 'Andres Iniesta', pos: 'MID', club: 'أسطورة', nation: 'إسبانيا', rating: 92 },
+      { id: 'kvaratskhelia', name: 'خفيتشا كفاراتسخيليا', en: 'Khvicha Kvaratskhelia', pos: 'FWD', club: 'نابولي', nation: 'جورجيا', rating: 86 },
+      { id: 'frimpong', name: 'جيريمي فريمبونغ', en: 'Jeremie Frimpong', pos: 'DEF', club: 'باير ليفركوزن', nation: 'هولندا', rating: 85 },
+      { id: 'vitinha', name: 'فيتينا', en: 'Vitinha', pos: 'MID', club: 'باريس سان جيرمان', nation: 'البرتغال', rating: 85 },
+      { id: 'saliba_u21', name: 'مادويكي', en: 'Noni Madueke', pos: 'FWD', club: 'تشيلسي', nation: 'إنجلترا', rating: 82 },
+      { id: 'cubarsi', name: 'باو كوبارسي', en: 'Pau Cubarsi', pos: 'DEF', club: 'برشلونة', nation: 'إسبانيا', rating: 83 },
+      { id: 'endo', name: 'واتارو إندو', en: 'Wataru Endo', pos: 'MID', club: 'ليفربول', nation: 'اليابان', rating: 80 },
+
+      // قوائم إضافية للاعبين داخل الأندية الكبرى
+      { id: 'merino_ars', name: 'ميكيل ميرينو', en: 'Mikel Merino', pos: 'MID', club: 'أرسنال', nation: 'إسبانيا', rating: 84 },
+      { id: 'tierney_ars', name: 'كيران تيرني', en: 'Kieran Tierney', pos: 'DEF', club: 'أرسنال', nation: 'اسكتلندا', rating: 79 },
+      { id: 'nwaneri_ars', name: 'إيثان نوانيري', en: 'Ethan Nwaneri', pos: 'MID', club: 'أرسنال', nation: 'إنجلترا', rating: 78 },
+      { id: 'robertson_liv', name: 'أندرو روبرتسون', en: 'Andrew Robertson', pos: 'DEF', club: 'ليفربول', nation: 'اسكتلندا', rating: 85 },
+      { id: 'gravenberch_liv', name: 'ريان غرافينبيرخ', en: 'Ryan Gravenberch', pos: 'MID', club: 'ليفربول', nation: 'هولندا', rating: 84 },
+      { id: 'gomez_liv', name: 'جو غوميز', en: 'Joe Gomez', pos: 'DEF', club: 'ليفربول', nation: 'إنجلترا', rating: 81 },
+      { id: 'camavinga_rma', name: 'إدواردو كامافينغا', en: 'Eduardo Camavinga', pos: 'MID', club: 'ريال مدريد', nation: 'فرنسا', rating: 85 },
+      { id: 'rodrygo_rma', name: 'رودريغو غوس', en: 'Rodrygo', pos: 'FWD', club: 'ريال مدريد', nation: 'البرازيل', rating: 86 },
+      { id: 'tchouameni_rma', name: 'أوريلين تشواميني', en: 'Aurelien Tchouameni', pos: 'MID', club: 'ريال مدريد', nation: 'فرنسا', rating: 85 },
+      { id: 'olmo_fcb', name: 'داني أولمو', en: 'Dani Olmo', pos: 'MID', club: 'برشلونة', nation: 'إسبانيا', rating: 85 },
+      { id: 'kounde_fcb', name: 'جول كوندي', en: 'Jules Kounde', pos: 'DEF', club: 'برشلونة', nation: 'فرنسا', rating: 85 },
+      { id: 'de_jong_fcb', name: 'فرينكي دي يونغ', en: 'Frenkie de Jong', pos: 'MID', club: 'برشلونة', nation: 'هولندا', rating: 86 },
+      { id: 'bernardo_mci', name: 'برناردو سيلفا', en: 'Bernardo Silva', pos: 'MID', club: 'مانشستر سيتي', nation: 'البرتغال', rating: 88 },
+      { id: 'dias_mci', name: 'روبن دياز', en: 'Ruben Dias', pos: 'DEF', club: 'مانشستر سيتي', nation: 'البرتغال', rating: 88 },
+      { id: 'kovacic_mci', name: 'ماتيو كوفاتشيتش', en: 'Mateo Kovacic', pos: 'MID', club: 'مانشستر سيتي', nation: 'كرواتيا', rating: 83 },
+      { id: 'coman_fcbay', name: 'كينغسلي كومان', en: 'Kingsley Coman', pos: 'FWD', club: 'بايرن ميونخ', nation: 'فرنسا', rating: 84 },
+      { id: 'kim_fcbay', name: 'كيم مين جاي', en: 'Kim Min-jae', pos: 'DEF', club: 'بايرن ميونخ', nation: 'كوريا الجنوبية', rating: 84 },
+      { id: 'barella_int', name: 'نيكولو باريلا', en: 'Nicolo Barella', pos: 'MID', club: 'إنتر ميلان', nation: 'إيطاليا', rating: 87 },
+      { id: 'thuram_int', name: 'ماركوس تورام', en: 'Marcus Thuram', pos: 'FWD', club: 'إنتر ميلان', nation: 'فرنسا', rating: 84 },
+      { id: 'omar_kamal_ahl', name: 'عمر كمال عبد الواحد', en: 'Omar Kamal', pos: 'DEF', club: 'الأهلي', nation: 'مصر', rating: 78 },
+      { id: 'taher_ahl', name: 'طاهر محمد طاهر', en: 'Taher Mohamed', pos: 'FWD', club: 'الأهلي', nation: 'مصر', rating: 77 }
+    ];
+
+    const FORMATIONS = {
+      '4-3-3': [
+        { key: 'GK', label: 'GK', pos: 'GK', top: '86%', left: '50%' },
+        { key: 'LB', label: 'LB', pos: 'DEF', top: '68%', left: '16%' },
+        { key: 'LCB', label: 'CB', pos: 'DEF', top: '72%', left: '38%' },
+        { key: 'RCB', label: 'CB', pos: 'DEF', top: '72%', left: '62%' },
+        { key: 'RB', label: 'RB', pos: 'DEF', top: '68%', left: '84%' },
+        { key: 'LCM', label: 'CM', pos: 'MID', top: '48%', left: '26%' },
+        { key: 'CDM', label: 'CDM', pos: 'MID', top: '54%', left: '50%' },
+        { key: 'RCM', label: 'CM', pos: 'MID', top: '48%', left: '74%' },
+        { key: 'LW', label: 'LW', pos: 'FWD', top: '22%', left: '20%' },
+        { key: 'ST', label: 'ST', pos: 'FWD', top: '16%', left: '50%' },
+        { key: 'RW', label: 'RW', pos: 'FWD', top: '22%', left: '80%' }
+      ],
+      '4-4-2': [
+        { key: 'GK', label: 'GK', pos: 'GK', top: '86%', left: '50%' },
+        { key: 'LB', label: 'LB', pos: 'DEF', top: '68%', left: '16%' },
+        { key: 'LCB', label: 'CB', pos: 'DEF', top: '72%', left: '38%' },
+        { key: 'RCB', label: 'CB', pos: 'DEF', top: '72%', left: '62%' },
+        { key: 'RB', label: 'RB', pos: 'DEF', top: '68%', left: '84%' },
+        { key: 'LM', label: 'LM', pos: 'MID', top: '46%', left: '18%' },
+        { key: 'LCM', label: 'CM', pos: 'MID', top: '50%', left: '40%' },
+        { key: 'RCM', label: 'CM', pos: 'MID', top: '50%', left: '60%' },
+        { key: 'RM', label: 'RM', pos: 'MID', top: '46%', left: '82%' },
+        { key: 'LS', label: 'ST', pos: 'FWD', top: '20%', left: '36%' },
+        { key: 'RS', label: 'ST', pos: 'FWD', top: '20%', left: '64%' }
+      ]
+    };
+
+    const OPPONENT_TEAMS = [
+      { name: 'أرسنال', rating: 87 },
+      { name: 'ريال مدريد', rating: 90 },
+      { name: 'مانشستر سيتي', rating: 89 },
+      { name: 'برشلونة', rating: 87 },
+      { name: 'الأهلي', rating: 81 }
+    ];
+
+    const QUESTIONS_DB = [
+      { q: 'ما هو النادي الذي توج بلقب دوري أبطال أوروبا 2024 للمرة الخامسة عشرة في تاريخه؟', opts: ['بايرن ميونخ', 'ريال مدريد', 'مانشستر سيتي', 'إنتر ميلان'], ans: 1 },
+      { q: 'من هو اللاعب الذي سجل أسرع هاتريك في تاريخ الدوري الإنجليزي الممتاز؟', opts: ['ساديو ماني', 'إيرلينغ هالاند', 'روبي فاولر', 'ألان شيرر'], ans: 0 },
+      { q: 'أي منتخب فاز بكأس الأمم الأفريقية 2023 التي أقيمت في كوت ديفوار؟', opts: ['نيجيريا', 'مصر', 'كوت ديفوار', 'السنغال'], ans: 2 },
+      { q: 'من هو الهداف التاريخي للنادي الأهلي المصري في جميع البطولات؟', opts: ['محمد أبو تريكة', 'محمود الخطيب', 'عماد متعب', 'حسام حسن'], ans: 1 },
+      { q: 'ما هو الملعب التاريخي لنادي أرسنال الذي انتقل منه إلى ملعب الإمارات عام 2006؟', opts: ['وايت هارت لين', 'هايبري', 'ستامفورد بريدج', 'فيلا بارك'], ans: 1 },
+      { q: 'من هو اللاعب الذي توج بجائزة الكرة الذبية لعام 2024؟', opts: ['فينيسيوس جونيور', 'جود بيلينغهام', 'رودري', 'كيليان مبابي'], ans: 2 },
+      { q: 'أي نادٍ ألماني أنهى موسم الدوري الألماني 2023-2024 دون أي خسارة؟', opts: ['بايرن ميونخ', 'بوروسيا دورتموند', 'باير ليفركوزن', 'آينتراخت فرانكفورت'], ans: 2 },
+      { q: 'كم عدد المنتخبات المشاركة في نظام كأس العالم بدءاً من نسخة 2026؟', opts: ['32 منتخباً', '40 منتخباً', '48 منتخباً', '64 منتخباً'], ans: 2 }
+    ];
+
+    const CAREER_CHALLENGES = [
+      { career: ['سبورتينغ لشبونة', 'مانشستر يونايتد', 'ريال مدريد', 'يوفنتوس', 'النصر'], answer: 'كريستيانو رونالدو' },
+      { career: ['أياكس', 'يوفنتوس', 'برشلونة', 'إنتر ميلان', 'باريس سان جيرمان', 'ميلان'], answer: 'زلاتان إبراهيموفيتش' },
+      { career: ['المقاولون العرب', 'بازل', 'تشيلسي', 'فيورنتينا', 'روما', 'ليفربول'], answer: 'محمد صلاح' },
+      { career: ['نابولي', 'تشيلسي', 'أرسنال'], answer: 'جورجينيو' }
+    ];
+
+    const TANASOR_GAMES = [
+      { id: 1, title: 'فريقين ومنتخب', desc: 'اكتب اسم لاعب لعب للفريقين ويمثل المنتخب المحدد', prompt: 'تشيلسي + ليفربول + الأرجنتين', answers: ['أليكسيس ماك أليستر', 'mac allister', 'ماك أليستر'] },
+      { id: 2, title: 'فريق ومركز ومنتخب', desc: 'اكتب اسم لاعب بالنادي والمركز والمنتخب المطلوب', prompt: 'ليفربول + دفاع (DEF) + هولندا', answers: ['فيرجيل فان دايك', 'van dijk', 'فان دايك'] },
+      { id: 3, title: 'حرفين (أول وآخر حرف)', desc: 'اكتب اسم لاعب يبدأ وينتهي بالحرفين المحددين', prompt: 'يبدأ بـ (م) وينتهي بـ (ح)', answers: ['محمد صلاح', 'mohamed salah', 'صلاح'] },
+      { id: 4, title: 'ثلاثة أحرف', desc: 'اكتب اسم لاعب يضم الحروف الثلاثة المحددة', prompt: 'الحروف: س - ا - ك', answers: ['بوكايو ساكا', 'bukayo saka', 'ساكا'] },
+      { id: 5, title: 'حرف وفريق', desc: 'اكتب اسم لاعب يبدأ بحرف محدد ويلعب في الفريق المطلوب', prompt: 'حرف (س) + فريق أرسنال', answers: ['بوكايو ساكا', 'bukayo saka', 'ساكا'] },
+      { id: 6, title: 'حرف ومنتخب', desc: 'اكتب اسم لاعب بحرف محدد ومنتخب محدد', prompt: 'حرف (م) + منتخب مصر', answers: ['محمد صلاح', 'عمر مرموش', 'محمد الشناوي', 'مصطفى محمد'] },
+      { id: 7, title: 'حرفين ومنتخب', desc: 'اكتب اسم لاعب يطابق الحرفين والمنتخب', prompt: 'حرفان (ب / ل) + منتخب إنجلترا', answers: ['جود بيلينغهام', 'jude bellingham', 'بيلينغهام'] },
+      { id: 8, title: 'حرف وفريق ومنتخب', desc: 'اجمع بين الحرف والفريق والمنتخب', prompt: 'حرف (ف) + ريال مدريد + الأوروغواي', answers: ['فيديريكو فالفيردي', 'federico valverde', 'فالفيردي'] },
+      { id: 9, title: 'حرف وفريق ومركز', desc: 'اجمع بين الحرف والفريق والمركز', prompt: 'حرف (د) + أرسنال + وسط (MID)', answers: ['ديكلان رايس', 'declan rice', 'رايس'] },
+      { id: 10, title: 'حرفين وفريق', desc: 'اكتب اسم لاعب بحرفين داخل الفريق المطلوب', prompt: 'حرفان (ر / س) + ليفربول', answers: ['أندرو روبرتسون', 'روبرتسون', 'robertson'] },
+      { id: 11, title: 'أول وآخر حرف ومنتخب', desc: 'أول حرف وآخر حرف مع المنتخب المحدد', prompt: 'يبدأ بـ (ك) وينتهي بـ (ي) + فرنسا', answers: ['كيليان مبابي', 'kylian mbappe', 'مبابي'] },
+      { id: 12, title: 'فريق ومنتخب ومركز', desc: 'اجمع بين الفريق والمنتخب والمركز', prompt: 'تشيلسي + إنجلترا + وسط (MID)', answers: ['كول بالمر', 'cole palmer', 'بالمر'] }
+    ];
+
+    // قاموس اللغات الخمس: العربية، الإنجليزية، الألمانية، الإيطالية، والصينية
+    const LANG_TEXT = {
+      ar: {
+        brand: 'كورة كويز',
+        heroTitle: 'كورة كويز — ساحة التحديات الكروية',
+        heroDesc: 'استمتع بألعاب الكرة المتنوعة، التشكيلات، الباكات، المزايدات، وجدول المباريات اليومي.',
+        matchesTitle: '📅 مواعيد مباريات ديسمبر 2026',
+        matchesSub: 'اختر يومك من أيقونة الجدول أو الأيام لمتابعة المباريات',
+        today: '8 ديسمبر',
+        tomorrow: '9 ديسمبر',
+        week: '12-13 ديسمبر',
+        backHome: '← الرئيسية'
+      },
+      en: {
+        brand: 'Kora Quiz',
+        heroTitle: 'Kora Quiz — Ultimate Football Arena',
+        heroDesc: 'Play rich football mini-games, build squads, open packs, bid in auctions, and check daily fixtures.',
+        matchesTitle: '📅 Daily Football Fixtures',
+        matchesSub: 'Daily match schedule across top leagues',
+        today: 'Today',
+        tomorrow: 'Tomorrow',
+        week: 'Week',
+        backHome: '← Home'
+      },
+      de: {
+        brand: 'Kora Quiz',
+        heroTitle: 'Kora Quiz — Fußball-Herausforderungen',
+        heroDesc: 'Spiele abwechslungsreiche Fußball-Modi, baue Teams, öffne Packs und verfolge tägliche Spiele.',
+        matchesTitle: '📅 Tägliche Spielpläne',
+        matchesSub: 'Aktuelle Begegnungen und Top-Wettbewerbe',
+        today: 'Heute',
+        tomorrow: 'Morgen',
+        week: 'Woche',
+        backHome: '← Start'
+      },
+      it: {
+        brand: 'Kora Quiz',
+        heroTitle: 'Kora Quiz — Arena del Calcio',
+        heroDesc: 'Sfide di calcio, formazioni, pacchetti, aste e calendario quotidiano delle partite.',
+        matchesTitle: '📅 Partite del Giorno',
+        matchesSub: 'Calendario quotidiano e grandi tornei',
+        today: 'Oggi',
+        tomorrow: 'Domani',
+        week: 'Settimana',
+        backHome: '← Home'
+      },
+      zh: {
+        brand: '库拉足球问答',
+        heroTitle: '库拉足球问答 — 终极足球竞技场',
+        heroDesc: '畅玩多样足球小游戏、组建阵容、开启卡包、参与竞价并查看每日赛程。',
+        matchesTitle: '📅 2026年12月足球赛程',
+        matchesSub: '使用日程图标或日期标签查看本月比赛',
+        today: '12月8日',
+        tomorrow: '12月9日',
+        week: '12月12-13日',
+        backHome: '← 主页'
+      }
+    };
+
+    // مواعيد مباريات شهر ديسمبر 2026 (بتوقيت القاهرة +2)
+    const DECEMBER_MATCHDAYS = {
+      '2026-12-08': {
+        label: 'الثلاثاء 8 ديسمبر 2026',
+        matches: [
+          { id: 'd8_1', league: 'دوري أبطال أوروبا', home: 'فياريال', away: 'صباح', time: '19:45', channel: 'beIN Sports 4 HD' },
+          { id: 'd8_2', league: 'دوري أبطال أوروبا', home: 'برشلونة', away: 'مانشستر سيتي', time: '22:00', channel: 'beIN Sports 1 HD' },
+          { id: 'd8_3', league: 'دوري أبطال أوروبا', home: 'أستون فيلا', away: 'باريس سان جيرمان', time: '22:00', channel: 'beIN Sports 2 HD' },
+          { id: 'd8_4', league: 'دوري أبطال أوروبا', home: 'بايرن ميونخ', away: 'سلافيا براغ', time: '22:00', channel: 'beIN Sports 5 HD' },
+          { id: 'd8_5', league: 'دوري أبطال أوروبا', home: 'مانشستر يونايتد', away: 'لايبزيج', time: '22:00', channel: 'beIN Sports 4 HD' },
+          { id: 'd8_6', league: 'دوري أبطال أوروبا', home: 'نادي روما', away: 'سبورتينغ لشبونة', time: '22:00', channel: 'beIN Sports 6 HD' }
+        ]
+      },
+      '2026-12-09': {
+        label: 'الأربعاء 9 ديسمبر 2026',
+        matches: [
+          { id: 'd9_1', league: 'دوري أبطال أوروبا', home: 'ريال بيتيس', away: 'كومو 1907', time: '19:45', channel: 'beIN Sports 4 HD' },
+          { id: 'd9_2', league: 'دوري أبطال أوروبا', home: 'أرسنال', away: 'ريال مدريد', time: '22:00', channel: 'beIN Sports 1 HD' },
+          { id: 'd9_3', league: 'دوري أبطال أوروبا', home: 'ليفربول', away: 'بورتو', time: '22:00', channel: 'beIN Sports 2 HD' },
+          { id: 'd9_4', league: 'دوري أبطال أوروبا', home: 'بوروسيا دورتموند', away: 'إنتر ميلان', time: '22:00', channel: 'beIN Sports 3 HD' },
+          { id: 'd9_5', league: 'دوري أبطال أوروبا', home: 'بي إس في آيندهوفن', away: 'أتلتيكو مدريد', time: '22:00', channel: 'beIN Sports 5 HD' }
+        ]
+      },
+      '2026-12-12': {
+        label: 'السبت 12 ديسمبر 2026',
+        matches: [
+          { id: 'd12_1', league: 'الدوري الإسباني', home: 'مالاجا', away: 'برشلونة', time: '19:30', channel: 'beIN Sports 1 HD' },
+          { id: 'd12_2', league: 'الدوري الإنجليزي الممتاز', home: 'فولهام', away: 'برينتفورد', time: '17:00', channel: 'beIN Sports 2 HD' },
+          { id: 'd12_3', league: 'الدوري الإسباني', home: 'ريال بيتيس', away: 'راسينغ سانتاندير', time: '22:00', channel: 'beIN Sports 3 HD' }
+        ]
+      },
+      '2026-12-13': {
+        label: 'الأحد 13 ديسمبر 2026',
+        matches: [
+          { id: 'd13_1', league: 'الدوري الإسباني', home: 'أتلتيكو مدريد', away: 'فالنسيا', time: '15:00', channel: 'beIN Sports 1 HD' },
+          { id: 'd13_2', league: 'الدوري الإسباني', home: 'ريال مدريد', away: 'أوساسونا', time: '22:00', channel: 'beIN Sports 1 HD' },
+          { id: 'd13_3', league: 'الدوري الإسباني', home: 'ريال سوسيداد', away: 'خيتافي', time: '19:30', channel: 'beIN Sports 3 HD' }
+        ]
+      },
+      '2026-12-19': {
+        label: 'السبت 19 ديسمبر 2026',
+        matches: [
+          { id: 'd19_1', league: 'الدوري الإسباني', home: 'برشلونة', away: 'ريال سوسيداد', time: '22:00', channel: 'beIN Sports 1 HD' },
+          { id: 'd19_2', league: 'الدوري الإسباني', home: 'فالنسيا', away: 'إسبانيول', time: '17:15', channel: 'beIN Sports 3 HD' }
+        ]
+      },
+      '2026-12-20': {
+        label: 'الأحد 20 ديسمبر 2026',
+        matches: [
+          { id: 'd20_1', league: 'الدوري الإسباني', home: 'برشلونة', away: 'ريال سوسيداد', time: '18:00', channel: 'beIN Sports 1 HD' },
+          { id: 'd20_2', league: 'الدوري الإسباني', home: 'سيلتا فيغو', away: 'أتلتيكو مدريد', time: '17:15', channel: 'beIN Sports 3 HD' },
+          { id: 'd20_3', league: 'الدوري الإسباني', home: 'ديبورتيفو لاكورونيا', away: 'ريال مدريد', time: '22:00', channel: 'beIN Sports 1 HD' }
+        ]
+      },
+      '2026-12-26': {
+        label: 'السبت 26 ديسمبر 2026',
+        matches: [
+          { id: 'd26_1', league: 'الدوري الإنجليزي الممتاز', home: 'أرسنال', away: 'ليفربول', time: '19:30', channel: 'beIN Sports 1 HD' },
+          { id: 'd26_2', league: 'الدوري الإنجليزي الممتاز', home: 'مانشستر سيتي', away: 'توتنهام', time: '17:00', channel: 'beIN Sports 2 HD' },
+          { id: 'd26_3', league: 'الدوري الإنجليزي الممتاز', home: 'تشيلسي', away: 'مانشستر يونايتد', time: '22:00', channel: 'beIN Sports 1 HD' }
+        ]
+      },
+      '2026-12-27': {
+        label: 'الأحد 27 ديسمبر 2026',
+        matches: [
+          { id: 'd27_1', league: 'الدوري الإنجليزي الممتاز', home: 'أستون فيلا', away: 'نيوكاسل يونايتد', time: '16:00', channel: 'beIN Sports 2 HD' },
+          { id: 'd27_2', league: 'الدوري الإنجليزي الممتاز', home: 'برايتون أند هوف ألبيون', away: 'إيفرتون', time: '18:30', channel: 'beIN Sports 3 HD' }
+        ]
+      },
+      '2026-12-30': {
+        label: 'الأربعاء 30 ديسمبر 2026',
+        matches: [
+          { id: 'd30_1', league: 'الدوري الإنجليزي الممتاز', home: 'ليفربول', away: 'أرسنال', time: '21:45', channel: 'beIN Sports 1 HD' },
+          { id: 'd30_2', league: 'الدوري الإنجليزي الممتاز', home: 'مانشستر يونايتد', away: 'مانشستر سيتي', time: '22:00', channel: 'beIN Sports 2 HD' }
+        ]
+      }
+    };
+
+    // دالة عرض شعار النادي أو المنتخب الحقيقي مع بديل احتياطي آمن عند عدم توفر الصورة
+    function getTeamBadgeIcon(name = '') {
+      const n = String(name).trim();
+      const logoUrls = {
+        'أرسنال': 'https://upload.wikimedia.org/wikipedia/en/thumb/5/53/Arsenal_FC.svg/120px-Arsenal_FC.svg.png',
+        'نادي أرسنال': 'https://upload.wikimedia.org/wikipedia/en/thumb/5/53/Arsenal_FC.svg/120px-Arsenal_FC.svg.png',
+        'ليفربول': 'https://upload.wikimedia.org/wikipedia/en/thumb/0/0c/Liverpool_FC.svg/120px-Liverpool_FC.svg.png',
+        'نادي ليفربول': 'https://upload.wikimedia.org/wikipedia/en/thumb/0/0c/Liverpool_FC.svg/120px-Liverpool_FC.svg.png',
+        'ريال مدريد': 'https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Real_Madrid_CF.svg/120px-Real_Madrid_CF.svg.png',
+        'برشلونة': 'https://upload.wikimedia.org/wikipedia/en/thumb/4/47/FC_Barcelona_%28crest%29.svg/120px-FC_Barcelona_%28crest%29.svg.png',
+        'نادي برشلونة': 'https://upload.wikimedia.org/wikipedia/en/thumb/4/47/FC_Barcelona_%28crest%29.svg/120px-FC_Barcelona_%28crest%29.svg.png',
+        'مانشستر سيتي': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/eb/Manchester_City_FC_badge.svg/120px-Manchester_City_FC_badge.svg.png',
+        'مانشستر يونايتد': 'https://upload.wikimedia.org/wikipedia/en/thumb/7/7a/Manchester_United_FC_crest.svg/120px-Manchester_United_FC_crest.svg.png',
+        'تشيلسي': 'https://upload.wikimedia.org/wikipedia/en/thumb/c/cc/Chelsea_FC.svg/120px-Chelsea_FC.svg.png',
+        'نادي تشيلسي': 'https://upload.wikimedia.org/wikipedia/en/thumb/c/cc/Chelsea_FC.svg/120px-Chelsea_FC.svg.png',
+        'توتنهام': 'https://upload.wikimedia.org/wikipedia/en/thumb/b/b4/Tottenham_Hotspur.svg/120px-Tottenham_Hotspur.svg.png',
+        'توتنهام هوتسبير': 'https://upload.wikimedia.org/wikipedia/en/thumb/b/b4/Tottenham_Hotspur.svg/120px-Tottenham_Hotspur.svg.png',
+        'بايرن ميونخ': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg/120px-FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg.png',
+        'نادي بايرن ميونيخ': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg/120px-FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg.png',
+        'باير ليفركوزن': 'https://upload.wikimedia.org/wikipedia/en/thumb/5/59/Bayer_04_Leverkusen_logo.svg/120px-Bayer_04_Leverkusen_logo.svg.png',
+        'بوروسيا دورتموند': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Borussia_Dortmund_logo.svg/120px-Borussia_Dortmund_logo.svg.png',
+        'إنتر ميلان': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/FC_Internazionale_Milano_2021.svg/120px-FC_Internazionale_Milano_2021.svg.png',
+        'ميلان': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Logo_of_AC_Milan.svg/120px-Logo_of_AC_Milan.svg.png',
+        'باريس سان جيرمان': 'https://upload.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C..svg/120px-Paris_Saint-Germain_F.C..svg.png',
+        'أتلتيكو مدريد': 'https://upload.wikimedia.org/wikipedia/en/thumb/f/f4/Atletico_Madrid_2017_logo.svg/120px-Atletico_Madrid_2017_logo.svg.png',
+        'أستون فيلا': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9a/Aston_Villa_logo.svg/120px-Aston_Villa_logo.svg.png',
+        'نيوكاسل يونايتد': 'https://upload.wikimedia.org/wikipedia/en/thumb/5/56/Newcastle_United_Logo.svg/120px-Newcastle_United_Logo.svg.png',
+        'برايتون أند هوف ألبيون': 'https://upload.wikimedia.org/wikipedia/en/thumb/f/fd/Brighton_%26_Hove_Albion_logo.svg/120px-Brighton_%26_Hove_Albion_logo.svg.png',
+        'نادي إيفرتون': 'https://upload.wikimedia.org/wikipedia/en/thumb/7/7c/Everton_FC_logo.svg/120px-Everton_FC_logo.svg.png',
+        'نادي فولهام': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/eb/Fulham_FC_%28shield%29.svg/120px-Fulham_FC_%28shield%29.svg.png',
+        'نادي برينتفورد': 'https://upload.wikimedia.org/wikipedia/en/thumb/2/2a/Brentford_FC_crest.svg/120px-Brentford_FC_crest.svg.png',
+        'نادي بورنموث لكرة القدم': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/e5/AFC_Bournemouth_%282013%29.svg/120px-AFC_Bournemouth_%282013%29.svg.png',
+        'نوتينغهام فورست': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/e5/Nottingham_Forest_F.C._logo.svg/120px-Nottingham_Forest_F.C._logo.svg.png',
+        'كريستال بالاس': 'https://upload.wikimedia.org/wikipedia/en/thumb/a/a2/Crystal_Palace_FC_logo_%282022%29.svg/120px-Crystal_Palace_FC_logo_%282022%29.svg.png',
+        'ريال بيتيس': 'https://upload.wikimedia.org/wikipedia/en/thumb/1/13/Real_betis_logo.svg/120px-Real_betis_logo.svg.png',
+        'نادي فياريال': 'https://upload.wikimedia.org/wikipedia/en/thumb/b/b9/Villarreal_CF_logo-en.svg/120px-Villarreal_CF_logo-en.svg.png',
+        'نادي روما': 'https://upload.wikimedia.org/wikipedia/en/thumb/f/f7/AS_Roma_logo_%282017%29.svg/120px-AS_Roma_logo_%282017%29.svg.png',
+        'نادي نابولي': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/SSC_Neapel.svg/120px-SSC_Neapel.svg.png',
+        'سبورتينغ لشبونة': 'https://upload.wikimedia.org/wikipedia/en/thumb/3/3e/Sporting_Clube_de_Portugal_%28Logo%29.svg/120px-Sporting_Clube_de_Portugal_%28Logo%29.svg.png',
+        'نادي بورتو': 'https://upload.wikimedia.org/wikipedia/en/thumb/f/f1/FC_Porto.svg/120px-FC_Porto.svg.png',
+        'فاينورد': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/e3/Feyenoord_logo.svg/120px-Feyenoord_logo.svg.png',
+        'بي إس في آيندهوفن': 'https://upload.wikimedia.org/wikipedia/en/thumb/0/05/PSV_Eindhoven.svg/120px-PSV_Eindhoven.svg.png',
+        'غلطة سراي': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Galatasaray_SK_logo.png/120px-Galatasaray_SK_logo.png',
+        'نادي فنربخشه': 'https://upload.wikimedia.org/wikipedia/en/thumb/7/71/Fenerbah%C3%A7e_SK.png/120px-Fenerbah%C3%A7e_SK.png',
+        'الأهلي': 'https://upload.wikimedia.org/wikipedia/ar/thumb/3/3c/Al_Ahly_SC_logo.svg/120px-Al_Ahly_SC_logo.svg.png',
+        'الزمالك': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Zamalek_SC_logo.png/120px-Zamalek_SC_logo.png',
+        'مصر': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Flag_of_Egypt.svg/120px-Flag_of_Egypt.svg.png',
+        'إنجلترا': 'https://upload.wikimedia.org/wikipedia/en/thumb/b/be/Flag_of_England.svg/120px-Flag_of_England.svg.png',
+        'فرنسا': 'https://upload.wikimedia.org/wikipedia/en/thumb/c/c3/Flag_of_France.svg/120px-Flag_of_France.svg.png',
+        'البرازيل': 'https://upload.wikimedia.org/wikipedia/en/thumb/0/05/Flag_of_Brazil.svg/120px-Flag_of_Brazil.svg.png',
+        'الأرجنتين': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Flag_of_Argentina.svg/120px-Flag_of_Argentina.svg.png',
+        'إسبانيا': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9a/Flag_of_Spain.svg/120px-Flag_of_Spain.svg.png',
+        'ألمانيا': 'https://upload.wikimedia.org/wikipedia/en/thumb/b/ba/Flag_of_Germany.svg/120px-Flag_of_Germany.svg.png',
+        'إيطاليا': 'https://upload.wikimedia.org/wikipedia/en/thumb/0/03/Flag_of_Italy.svg/120px-Flag_of_Italy.svg.png',
+        'البرتغال': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Flag_of_Portugal.svg/120px-Flag_of_Portugal.svg.png',
+        'هولندا': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Flag_of_the_Netherlands.svg/120px-Flag_of_the_Netherlands.svg.png',
+        'المغرب': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Flag_of_Morocco.svg/120px-Flag_of_Morocco.svg.png'
+      };
+
+      const url = logoUrls[n];
+      const fallbackUrl = `https://placehold.co/48x48/0f172a/34d399?text=${encodeURIComponent(n.slice(0, 2) || 'FC')}`;
+
+      if (url) {
+        return `
+          <img
+            src="${url}"
+            alt="${n}"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='${fallbackUrl}';"
+            class="w-6 h-6 rounded-full object-contain bg-white/95 p-0.5 shrink-0 shadow-sm"
+          />
+        `;
+      }
+
+      return `
+        <img
+          src="${fallbackUrl}"
+          alt="${n}"
+          class="w-6 h-6 rounded-full object-cover shrink-0 shadow-sm"
+        />
+      `;
+    }
+
+    function formatEntityWithIcon(name = '') {
+      return `
+        <span class="inline-flex items-center gap-1.5 align-middle">
+          ${getTeamBadgeIcon(name)}
+          <span>${name}</span>
+        </span>
+      `;
+    }
+
+    class KoraQuizApp {
+      constructor() {
+        const savedDark = localStorage.getItem('kora_dark');
+        this.dark = savedDark === null ? true : savedDark === 'true';
+        this.lang = localStorage.getItem('kora_lang') || 'ar';
+        this.view = 'home';
+        this.coins = Number(localStorage.getItem('kora_coins') || 1000);
+        this.xp = Number(localStorage.getItem('kora_xp') || 0);
+        this.level = Math.floor(this.xp / 100) + 1;
+
+        // تشكيلة الملعب
+        this.squadMode = '1p';
+        this.formation = '4-3-3';
+        this.selectedClubFilter = 'ALL';
+        this.squadP1 = {};
+        this.squadP2 = {};
+        this.activeSlot = null;
+        this.searchQuery = '';
+        this.matchResult = null;
+
+        // باكات ألتيميت تيم
+        this.ownedPlayers = JSON.parse(localStorage.getItem('kora_owned') || '["salah","saka","shenawy","rice","mbappe"]');
+        this.lastFreePack = Number(localStorage.getItem('kora_last_free') || 0);
+        this.openedPackCards = [];
+        this.packTab = 'store';
+        this.packLineup = {};
+        this.packBench = [];
+        this.packActiveSlot = null;
+        this.packMatchResult = null;
+
+        // الكويز والسرعة والليفيلات
+        this.qIndex = 0;
+        this.qFeedback = null;
+        this.speedActive = false;
+        this.speedScore = 0;
+        this.speedTime = 60;
+        this.speedTimer = null;
+        this.levelNum = 1;
+
+        // خمن اللعيب من مسيرته
+        this.careerIdx = 0;
+        this.careerInput = '';
+        this.careerStatus = '';
+
+        // مزايدة اللاعبين (1.5 مليار)
+        this.auctionBudget = 1500000000;
+        this.auctionAiBudget = 1500000000;
+        this.auctionTarget = PLAYERS_DB.find(p => p.id === 'modric') || PLAYERS_DB[0];
+        this.auctionCurrentBid = 120000000;
+        this.auctionWonByUser = [];
+        this.auctionWonByAi = [];
+        this.auctionLog = 'المزاد مفتوح على لوكا مودريتش!';
+
+        // مزايدة الأرقام
+        this.numPlayersCount = 2;
+        this.numDuration = 60;
+        this.numNames = ['أحمد', 'عمر', 'كريم', 'علي'];
+        this.numStage = 'setup';
+        this.numBids = [5, 5, 5, 5];
+        this.numWinnerIdx = 0;
+        this.numTarget = 10;
+        this.numCurrent = 0;
+        this.numTimeLeft = 60;
+        this.numTimer = null;
+        this.numOutcome = null;
+
+        // تناصر تحدي (12 لعبة)
+        this.tanasorIdx = 0;
+        this.tanasorPlayers = ['لاعب 1'];
+        this.tanasorScores = [0];
+        this.tanasorCurrentPlayer = 0;
+        this.tanasorInput = '';
+        this.tanasorMark = null;
+        this.tanasorTime = 45;
+        // ألعاب إضافية جديدة: خمن النادي، أعلى أو أقل، انتقالات الأندية، تحدي الهاتريك، وخمن الجنسية
+        this.clubGuessIdx = 0;
+        this.clubGuessFeedback = '';
+        this.higherLowerPair = this.pickDistinctPair();
+        this.higherLowerMsg = '';
+        this.transferIdx = 0;
+        this.transferFeedback = '';
+        this.hattrickScore = 0;
+        this.hattrickMsg = '';
+        this.nationIdx = 0;
+        this.nationFeedback = '';
+
+        // شات بوت AI ومواعيد الماتشات
+        this.aiOpen = false;
+        this.aiInput = '';
+        this.aiMessages = [
+          { role: 'bot', text: 'أهلاً بك في مساعد الكورة الذكي! اسألني عن التشكيلات، الانتقالات، البطولات، أو مواعيد مباريات ديسمبر 2026.' }
+        ];
+        this.selectedMatchDate = '2026-12-08';
+
+        this.applyTheme();
+        this.render();
+      }
+
+      pickDistinctPair() {
+        const i1 = Math.floor(Math.random() * PLAYERS_DB.length);
+        let i2 = Math.floor(Math.random() * PLAYERS_DB.length);
+        if (i2 === i1) i2 = (i1 + 1) % PLAYERS_DB.length;
+        return [PLAYERS_DB[i1], PLAYERS_DB[i2]];
+      }
+
+      t(key) {
+        return (LANG_TEXT[this.lang] && LANG_TEXT[this.lang][key]) || LANG_TEXT.ar[key] || key;
+      }
+
+      setLang(lang) {
+        if (!LANG_TEXT[lang]) return;
+        this.lang = lang;
+        localStorage.setItem('kora_lang', lang);
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        this.render();
+      }
+
+      applyTheme() {
+        document.documentElement.lang = this.lang;
+        document.documentElement.dir = this.lang === 'ar' ? 'rtl' : 'ltr';
+        document.documentElement.classList.toggle('dark', this.dark);
+        localStorage.setItem('kora_dark', String(this.dark));
+      }
+
+      toggleTheme() {
+        this.dark = !this.dark;
+        this.applyTheme();
+        this.render();
+      }
+
+      addReward(coinsDelta = 20, xpDelta = 25) {
+        this.coins += coinsDelta;
+        this.xp += xpDelta;
+        this.level = Math.floor(this.xp / 100) + 1;
+        localStorage.setItem('kora_coins', String(this.coins));
+        localStorage.setItem('kora_xp', String(this.xp));
+      }
+
+      penalizePoint() {
+        this.xp = Math.max(0, this.xp - 10);
+        this.level = Math.floor(this.xp / 100) + 1;
+        localStorage.setItem('kora_xp', String(this.xp));
+      }
+
+      navigate(view) {
+        clearInterval(this.speedTimer);
+        clearInterval(this.numTimer);
+        clearInterval(this.tanasorTimer);
+        this.view = view;
+        this.activeSlot = null;
+        this.searchQuery = '';
+        this.matchResult = null;
+        this.packMatchResult = null;
+        this.qFeedback = null;
+        this.careerStatus = '';
+        this.tanasorMark = null;
+        if (view === 'speed') {
+          this.startSpeedChallenge();
+        } else if (view === 'tanasor') {
+          this.startTanasorTimer();
+        }
+        this.render();
+      }
+
+      // مطابقة الحروف الأولى بالعربي والإنجليزي وما يقابلها صوتياً (مع إمكانية تحديد حد أقصى لعدد اللاعبين الظاهرين)
+      matchesInitialQuery(player, rawQuery) {
+        const q = rawQuery.trim().toLowerCase();
+        if (!q) return true;
+        const arName = player.name.toLowerCase();
+        const enName = player.en.toLowerCase();
+
+        const phoneticMap = {
+          a: ['أ', 'ا', 'إ', 'آ', 'ع'],
+          i: ['إ', 'ا', 'ي', 'e'],
+          e: ['إ', 'ا', 'ي', 'ه'],
+          m: ['م'],
+          s: ['س', 'ص', 'ث'],
+          r: ['ر'],
+          b: ['ب'],
+          k: ['ك', 'ق'],
+          l: ['ل'],
+          n: ['ن'],
+          h: ['ه', 'ح'],
+          d: ['د', 'ض'],
+          t: ['ت', 'ط'],
+          f: ['ف'],
+          z: ['ز', 'ذ'],
+          g: ['ج', 'غ']
+        };
+
+        const startsWithAr = arName.startsWith(q);
+        const startsWithEn = enName.startsWith(q);
+        const phoneticMatch = Array.isArray(phoneticMap[q]) && phoneticMap[q].some(ch => arName.startsWith(ch));
+        const includesMatch = arName.includes(q) || enName.includes(q);
+        return startsWithAr || startsWithEn || phoneticMatch || includesMatch;
+      }
+
+      getLimitedPlayers(rawQuery, limit = 6) {
+        const safeLimit = Math.max(1, Number(limit) || 6);
+        const clubFiltered = this.selectedClubFilter && this.selectedClubFilter !== 'ALL'
+          ? PLAYERS_DB.filter(p => p.club === this.selectedClubFilter)
+          : PLAYERS_DB;
+        return clubFiltered.filter(p => this.matchesInitialQuery(p, rawQuery)).slice(0, safeLimit);
+      }
+
+      sendAiMessage() {
+        const text = this.aiInput.trim();
+        if (!text) return;
+        this.aiMessages.push({ role: 'user', text });
+        this.aiInput = '';
+        this.aiMessages.push({ role: 'bot', text: this.localFootballFallback(text) });
+        this.render();
+      }
+
+      localFootballFallback(q) {
+        if (q.includes('مواعيد') || q.includes('ماتش') || q.includes('اليوم')) {
+          return 'مباريات اليوم تشمل: الأهلي × الزمالك (20:00)، أرسنال × ليفربول (22:00)، وريال مدريد × برشلونة (23:00).';
+        }
+        if (q.includes('أرسنال')) {
+          return 'تشكيلة أرسنال تضم عناصر قوية مثل رايا، ساليبا، غابرييل، أوديغارد، ديكلان رايس، وبوكايو ساكا.';
+        }
+        return 'سؤال كروي ممتع! يمكنك تجربة التشكيلة، الباكات، المزايدات، أو تحدي تناصر من القائمة الرئيسية.';
+      }
+
+      // تشكيلة الملعب والمباراة الافتراضية مع قفل صارم للمراكز
+      selectSquadSlot(playerTurn, slotKey) {
+        this.activeSlot = { playerTurn, slotKey };
+        this.searchQuery = '';
+        this.render();
+      }
+
+      assignPlayerToSlot(player) {
+        if (!this.activeSlot) return;
+        const { playerTurn, slotKey } = this.activeSlot;
+        const slotMeta = FORMATIONS[this.formation].find(s => s.key === slotKey);
+        if (!slotMeta || player.pos !== slotMeta.pos) return; // قفل صارم للمركز
+
+        if (playerTurn === 1) {
+          this.squadP1[slotKey] = player;
+        } else {
+          this.squadP2[slotKey] = player;
+        }
+        this.activeSlot = null;
+        this.searchQuery = '';
+        this.render();
+      }
+
+      simulateSquadMatch() {
+        const slots = FORMATIONS[this.formation];
+        const p1List = slots.map(s => this.squadP1[s.key]).filter(Boolean);
+        if (p1List.length < 11) {
+          this.matchResult = { error: 'يرجى اختيار جميع اللاعبين الـ 11 في التشكيلة أولاً.' };
+          this.render();
+          return;
+        }
+
+        const p1Avg = Math.round(p1List.reduce((acc, p) => acc + p.rating, 0) / 11);
+        let oppName = 'ريال مدريد';
+        let oppAvg = 88;
+
+        if (this.squadMode === '2p') {
+          const p2List = slots.map(s => this.squadP2[s.key]).filter(Boolean);
+          if (p2List.length < 11) {
+            this.matchResult = { error: 'يرجى إكمال تشكيلة اللاعب الثاني (11 لاعباً) أولاً.' };
+            this.render();
+            return;
+          }
+          oppName = 'تشكيلة اللاعب الثاني';
+          oppAvg = Math.round(p2List.reduce((acc, p) => acc + p.rating, 0) / 11);
+        } else {
+          const opp = OPPONENT_TEAMS[Math.floor(Math.random() * OPPONENT_TEAMS.length)];
+          oppName = opp.name;
+          oppAvg = opp.rating;
+        }
+
+        const diff = p1Avg - oppAvg;
+        const g1 = Math.max(0, Math.floor(Math.random() * 3) + (diff > 2 ? 2 : diff >= 0 ? 1 : 0));
+        const g2 = Math.max(0, Math.floor(Math.random() * 3) + (diff < -2 ? 2 : diff <= 0 ? 1 : 0));
+
+        if (g1 > g2) {
+          this.addReward(30, 40);
+        } else if (g1 === g2) {
+          this.addReward(15, 20);
+        }
+
+        this.matchResult = {
+          home: this.squadMode === '2p' ? 'اللاعب 1' : 'تشكيلتك',
+          away: oppName,
+          g1,
+          g2,
+          p1Avg,
+          oppAvg
+        };
+        this.render();
+      }
+
+      // الباكات وتشكيلة الباكات مع الدكة والاحتياطي والتبديل
+      canClaimFreePack() {
+        return Date.now() - this.lastFreePack >= 3600 * 1000;
+      }
+
+      getFreePackRemainingText() {
+        const rem = Math.max(0, 3600 * 1000 - (Date.now() - this.lastFreePack));
+        const mins = Math.floor(rem / 60000);
+        const secs = Math.floor((rem % 60000) / 1000);
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      openPack(type) {
+        let count = 3;
+        let filterFn = () => true;
+
+        if (type === 'free') {
+          if (!this.canClaimFreePack()) return;
+          this.lastFreePack = Date.now();
+          localStorage.setItem('kora_last_free', String(this.lastFreePack));
+          count = 3;
+        } else if (type === 'icon') {
+          if (this.coins < 100) return;
+          this.coins -= 100;
+          localStorage.setItem('kora_coins', String(this.coins));
+          count = 3;
+          filterFn = p => p.rating >= 83;
+        } else if (type === 'gold') {
+          if (this.coins < 500) return;
+          this.coins -= 500;
+          localStorage.setItem('kora_coins', String(this.coins));
+          count = 5;
+          filterFn = p => p.rating >= 86;
+        }
+
+        const pool = PLAYERS_DB.filter(filterFn);
+        const pulled = [];
+        for (let i = 0; i < count; i++) {
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          pulled.push(pick);
+          if (!this.ownedPlayers.includes(pick.id)) {
+            this.ownedPlayers.push(pick.id);
+          }
+          if (this.packBench.length < 7 && !this.packBench.some(b => b.id === pick.id)) {
+            this.packBench.push(pick);
+          }
+        }
+        localStorage.setItem('kora_owned', JSON.stringify(this.ownedPlayers));
+        this.openedPackCards = pulled;
+        this.render();
+      }
+
+      swapBenchWithSlot(benchIdx, slotKey) {
+        const benchPlayer = this.packBench[benchIdx];
+        if (!benchPlayer) return;
+        const slotMeta = FORMATIONS[this.formation].find(s => s.key === slotKey);
+        if (!slotMeta || benchPlayer.pos !== slotMeta.pos) return;
+
+        const currentStarter = this.packLineup[slotKey];
+        this.packLineup[slotKey] = benchPlayer;
+        if (currentStarter) {
+          this.packBench[benchIdx] = currentStarter;
+        } else {
+          this.packBench.splice(benchIdx, 1);
+        }
+        this.packActiveSlot = null;
+        this.render();
+      }
+
+      simulatePackMatch() {
+        const starters = Object.values(this.packLineup);
+        const avg = starters.length
+          ? Math.round(starters.reduce((s, p) => s + p.rating, 0) / starters.length)
+          : 82;
+        const opp = OPPONENT_TEAMS[Math.floor(Math.random() * OPPONENT_TEAMS.length)];
+        const g1 = Math.floor(Math.random() * 4) + (avg >= opp.rating ? 1 : 0);
+        const g2 = Math.floor(Math.random() * 3) + (opp.rating > avg ? 1 : 0);
+        if (g1 > g2) this.addReward(25, 30);
+        this.packMatchResult = { home: 'تشكيلة الباكات', away: opp.name, g1, g2, avg, oppAvg: opp.rating };
+        this.render();
+      }
+
+      // الكويز والسرعة والليفيلات
+      answerQuestion(idx) {
+        const q = QUESTIONS_DB[this.qIndex % QUESTIONS_DB.length];
+        if (idx === q.ans) {
+          this.addReward(20, 30);
+          this.qFeedback = { ok: true, msg: 'إجابة صحيحة! +20 كوين و +30 XP' };
+        } else {
+          this.penalizePoint();
+          this.qFeedback = { ok: false, msg: 'إجابة خاطئة! تم خصم نقاط' };
+        }
+        this.render();
+      }
+
+      nextQuestion() {
+        this.qIndex = (this.qIndex + 1) % QUESTIONS_DB.length;
+        this.qFeedback = null;
+        this.render();
+      }
+
+      startSpeedChallenge() {
+        clearInterval(this.speedTimer);
+        this.speedActive = true;
+        this.speedScore = 0;
+        this.speedTime = 60;
+        this.qIndex = 0;
+        this.qFeedback = null;
+        this.speedTimer = setInterval(() => {
+          this.speedTime -= 1;
+          if (this.speedTime <= 0) {
+            this.speedTime = 0;
+            this.speedActive = false;
+            clearInterval(this.speedTimer);
+          }
+          this.render();
+        }, 1000);
+      }
+
+      answerSpeed(idx) {
+        if (!this.speedActive) return;
+        const q = QUESTIONS_DB[this.qIndex % QUESTIONS_DB.length];
+        if (idx === q.ans) {
+          this.speedScore += 1;
+          this.addReward(20, 15);
+        } else {
+          this.penalizePoint();
+        }
+        this.qIndex = (this.qIndex + 1) % QUESTIONS_DB.length;
+        this.render();
+      }
+
+      // خمن اللعيب من مسيرته
+      submitCareerGuess() {
+        const item = CAREER_CHALLENGES[this.careerIdx % CAREER_CHALLENGES.length];
+        if (this.careerInput.trim() === item.answer) {
+          this.addReward(20, 35);
+          this.careerStatus = 'صحيح! أحسنت، تمت إضافة +20 كوين.';
+        } else {
+          this.penalizePoint();
+          this.careerStatus = 'إجابة خاطئة، حاول مرة أخرى أو انتقل للاعب التالي.';
+        }
+        this.render();
+      }
+
+      // مزايدة 1.5 مليار
+      placeUserBid(step) {
+        const nextBid = this.auctionCurrentBid + step;
+        if (nextBid > this.auctionBudget) {
+          this.auctionLog = 'المبلغ يتجاوز ميزانيتك المتبقية!';
+          this.render();
+          return;
+        }
+        this.auctionCurrentBid = nextBid;
+        if (this.auctionAiBudget >= nextBid + 50000000 && Math.random() > 0.35) {
+          this.auctionCurrentBid = nextBid + 50000000;
+          this.auctionLog = `الخصم رفع المزاد إلى $${(this.auctionCurrentBid / 1000000).toFixed(0)}M`;
+        } else {
+          this.auctionLog = `مزايدتك الحالية $${(this.auctionCurrentBid / 1000000).toFixed(0)}M — اضغط "حسم المزاد" لإتمام الصفقة.`;
+        }
+        this.render();
+      }
+
+      finishPlayerAuction() {
+        this.auctionBudget -= this.auctionCurrentBid;
+        this.auctionWonByUser.push(this.auctionTarget);
+        const candidates = PLAYERS_DB.filter(p => p.id !== this.auctionTarget.id);
+        this.auctionTarget = candidates[Math.floor(Math.random() * candidates.length)];
+        this.auctionCurrentBid = 100000000;
+        this.auctionLog = 'تم حسم الصفقة لصالحك! بدأ مزاد على لاعب جديد.';
+        this.render();
+      }
+
+      // مزايدة الأرقام
+      startNumbersAuction() {
+        this.numStage = 'playing';
+        const activeBids = this.numBids.slice(0, this.numPlayersCount);
+        let maxVal = -1;
+        let maxIdx = 0;
+        activeBids.forEach((b, i) => {
+          if (b > maxVal) {
+            maxVal = b;
+            maxIdx = i;
+          }
+        });
+        this.numWinnerIdx = maxIdx;
+        this.numTarget = Math.max(1, maxVal);
+        this.numCurrent = 0;
+        this.numTimeLeft = this.numDuration;
+        this.numOutcome = null;
+
+        clearInterval(this.numTimer);
+        this.numTimer = setInterval(() => {
+          this.numTimeLeft -= 1;
+          if (this.numTimeLeft <= 0) {
+            this.numTimeLeft = 0;
+            clearInterval(this.numTimer);
+            this.evaluateNumbersResult();
+          }
+          this.render();
+        }, 1000);
+        this.render();
+      }
+
+      evaluateNumbersResult() {
+        clearInterval(this.numTimer);
+        const winnerName = this.numNames[this.numWinnerIdx] || 'اللاعب';
+        if (this.numCurrent > this.numTarget) {
+          this.numOutcome = `${winnerName} تجاوز الرقم (${this.numCurrent} > ${this.numTarget}) وحصل على 3 نقاط!`;
+          this.addReward(20, 30);
+        } else if (this.numCurrent === this.numTarget) {
+          this.numOutcome = `${winnerName} حقق الرقم بالضبط (${this.numCurrent} = ${this.numTarget}) وحصل على نقطتين!`;
+          this.addReward(20, 20);
+        } else {
+          this.numOutcome = `${winnerName} لم يصل للرقم المطلوب (${this.numCurrent} < ${this.numTarget}) — خسارة!`;
+          this.penalizePoint();
+        }
+        this.render();
+      }
+
+      // تناصر تحدي (12 لعبة)
+      startTanasorTimer() {
+        clearInterval(this.tanasorTimer);
+        this.tanasorTime = 45;
+        this.tanasorTimer = setInterval(() => {
+          this.tanasorTime -= 1;
+          if (this.tanasorTime <= 0) {
+            this.tanasorTime = 0;
+            clearInterval(this.tanasorTimer);
+          }
+          this.render();
+        }, 1000);
+      }
+
+      submitTanasorAnswer() {
+        const game = TANASOR_GAMES[this.tanasorIdx % TANASOR_GAMES.length];
+        const guess = this.tanasorInput.trim().toLowerCase();
+        if (!guess) {
+          this.tanasorMark = { ok: false, text: 'يرجى كتابة اسم اللاعب أولاً.' };
+          this.render();
+          return;
+        }
+        const pIdx = this.tanasorCurrentPlayer;
+        const isCorrect = game.answers.some(ans => ans.toLowerCase() === guess || guess.includes(ans.toLowerCase()));
+        if (isCorrect) {
+          this.tanasorScores[pIdx] += 3;
+          this.addReward(20, 30);
+          this.tanasorMark = { ok: true, text: 'إجابة صحيحة تلقائياً! +3 نقاط و +20 كوين' };
+          this.tanasorInput = '';
+        } else {
+          this.tanasorMark = { ok: false, text: 'الاسم غير مطابق، جرّب لاعباً آخر أو انتقل للتحدي التالي.' };
+        }
+        this.render();
+      }
+
+      render() {
+        const root = document.getElementById('app');
+        root.innerHTML = `
+          ${this.renderNavbar()}
+          <main class="max-w-6xl mx-auto px-4 py-6">
+            ${this.renderView()}
+          </main>
+          ${this.renderAiDrawer()}
+        `;
+        this.bindEvents();
+      }
+
+      renderNavbar() {
+        const coinSvg = `
+          <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" class="fill-amber-400 stroke-amber-200" stroke-width="1.5"/>
+            <text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#451a03">$</text>
+          </svg>
+        `;
+        const dateKeys = Object.keys(DECEMBER_MATCHDAYS);
+        const currentDay = DECEMBER_MATCHDAYS[this.selectedMatchDate] || DECEMBER_MATCHDAYS[dateKeys[0]];
+        const matchesList = currentDay.matches;
+
+        return `
+          <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-teal-800/70">
+            <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+              <button data-nav="home" class="flex items-center gap-2 font-black text-xl text-emerald-400 hover:text-teal-300 transition">
+                <span>⚽</span>
+                <span>${this.t('brand')}</span>
+              </button>
+
+              <div class="flex items-center gap-2 sm:gap-3 text-sm font-bold">
+                <select id="langSelect" aria-label="Language" class="px-2.5 py-1.5 rounded-xl bg-sky-950 text-sky-100 border border-teal-800/80 font-bold text-xs sm:text-sm">
+                  <option value="ar" ${this.lang === 'ar' ? 'selected' : ''}>العربية</option>
+                  <option value="en" ${this.lang === 'en' ? 'selected' : ''}>English</option>
+                  <option value="de" ${this.lang === 'de' ? 'selected' : ''}>Deutsch</option>
+                  <option value="it" ${this.lang === 'it' ? 'selected' : ''}>Italiano</option>
+                  <option value="zh" ${this.lang === 'zh' ? 'selected' : ''}>中文</option>
+                </select>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-950/70 text-amber-300 border border-amber-500/40 shadow-inner">
+                  ${coinSvg}
+                  <span>${this.coins}</span>
+                </div>
+                <div class="hidden sm:block px-3 py-1.5 rounded-xl bg-sky-900/70 text-sky-200 border border-sky-700/60">
+                  Lv.${this.level}
+                </div>
+                <button id="aiToggleBtn" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-500 hover:to-emerald-500 text-white transition shadow">
+                  🤖 AI
+                </button>
+                <button id="themeToggleBtn" class="p-2 rounded-xl bg-sky-900/80 hover:bg-teal-800 transition border border-teal-700/50" title="تبديل الوضع">
+                  ${this.dark ? '☀️' : '🌙'}
+                </button>
+              </div>
+            </div>
+          </header>
+        `;
+      }
+
+      renderView() {
+        switch (this.view) {
+          case 'squad': return this.renderSquadView();
+          case 'packs': return this.renderPacksView();
+          case 'auction': return this.renderAuctionView();
+          case 'numbers': return this.renderNumbersView();
+          case 'career': return this.renderCareerView();
+          case 'quiz': return this.renderQuizView();
+          case 'speed': return this.renderSpeedView();
+          case 'levels': return this.renderLevelsView();
+          case 'tanasor': return this.renderTanasorView();
+          case 'club_guess': return this.renderClubGuessView();
+          case 'higher_lower': return this.renderHigherLowerView();
+          case 'transfers': return this.renderTransfersView();
+          case 'hattrick': return this.renderHattrickView();
+          case 'nation': return this.renderNationView();
+          default: return this.renderHomeView();
+        }
+      }
+
+      renderHomeView() {
+        const games = [
+          { id: 'squad', icon: '📋', badge: 'تكتيك', title: 'تشكيلة لعيبة وماتشات', desc: 'قفل صارم للمراكز + بحث بالحرف الأول + لعب 1 أو 2 لاعب' },
+          { id: 'packs', icon: '🃏', badge: 'ألتيميت', title: 'باكات ألتيميت تيم', desc: 'باك مجاني كل ساعة + 100 و500 كوين + تشكيلة ودكة وتبديل' },
+          { id: 'auction', icon: '🔨', badge: '1.5B $', title: 'مزايدات اللاعبين (1.5 مليار)', desc: 'تنافس بميزانية 1,500,000,000$ على النجوم والأساطير' },
+          { id: 'numbers', icon: '🎯', badge: 'جماعي', title: 'مزايدة الأرقام', desc: '1 إلى 4 لاعبين + مؤقت من 30 ثانية حتى 5 دقائق + نقاط 3 / 2 / خسارة' },
+          { id: 'career', icon: '🧭', badge: 'مسيرة', title: 'خمن اللعيب من مسيرته', desc: 'اعرف اللاعب من سجل أنديته مع اقتراح تلقائي بالحروف' },
+          { id: 'tanasor', icon: '🥊', badge: '12 لعبة', title: 'تناصر تحدي (12 لعبة)', desc: '12 تحدياً كروياً بمؤقت زمني وتحقق تلقائي فوري' },
+          { id: 'quiz', icon: '🏅', badge: 'بطولات', title: 'أسئلة كأس العالم والأبطال', desc: 'اختبارات شاملة في المونديال، دوري الأبطال، والكرة الذهبية' },
+          { id: 'speed', icon: '⏱️', badge: '60 ثانية', title: 'تحدي السرعة 60 ثانية', desc: 'أسرع إجابات ممكنة خلال 60 ثانية لزيادة رصيدك' },
+          { id: 'club_guess', icon: '🛡️', badge: 'أندية', title: 'خمن النادي من النجوم', desc: 'اعرف النادي بناءً على أبرز نجومه الحاليين' },
+          { id: 'higher_lower', icon: '⚖️', badge: 'تقييمات', title: 'أعلى أو أقل في التقييم', desc: 'قارن بين تقييم لاعبين واختر الأعلى تقييماً' },
+          { id: 'transfers', icon: '🔁', badge: 'ميركاتو', title: 'تحدي انتقالات الأندية', desc: 'أين انتقل النجوم وما هي وجهاتهم البارزة؟' },
+          { id: 'hattrick', icon: '⚽', badge: 'هاتريك', title: 'تحدي الهاتريك الكروي', desc: 'اجمع 3 إجابات متتالية لتحقيق هاتريك ومكافأة إضافية' },
+          { id: 'nation', icon: '🌐', badge: 'منتخبات', title: 'خمن جنسية النجم', desc: 'اكتشف منتخب أو جنسية اللاعبين العالميين' },
+          { id: 'levels', icon: '🚀', badge: 'مستويات', title: 'لعبة الليفيلات والخبرة', desc: 'ارتقِ بمستواك واجمع الكوينز والخبرة مع كل تحدٍ' }
+        ];
+
+        const dateKeys = Object.keys(DECEMBER_MATCHDAYS);
+        const currentDay = DECEMBER_MATCHDAYS[this.selectedMatchDate] || DECEMBER_MATCHDAYS[dateKeys[0]];
+        const matchesList = currentDay.matches;
+
+        return `
+          <section class="mb-8">
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 via-teal-700 to-sky-950 text-white p-6 sm:p-9 shadow-2xl border border-emerald-300/30">
+              <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-emerald-300/20 blur-3xl"></div>
+              <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-sky-400/20 blur-3xl"></div>
+              <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="space-y-3 max-w-2xl">
+                  <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/35 backdrop-blur border border-white/20 text-xs font-black tracking-wide">
+                    <span>🏆</span>
+                    <span>WORLD CLASS FOOTBALL QUIZ ARENA • 14 MODES</span>
+                  </div>
+                  <h1 class="text-2xl sm:text-4xl font-black leading-tight drop-shadow-sm">${this.t('heroTitle')}</h1>
+                  <p class="text-sky-50/90 text-sm sm:text-base leading-relaxed">
+                    ${this.t('heroDesc')}
+                  </p>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+                  <div class="rounded-2xl bg-slate-950/40 backdrop-blur border border-white/15 px-3.5 py-3 text-center">
+                    <div class="text-lg sm:text-xl font-black text-amber-300">${this.coins}</div>
+                    <div class="text-[11px] text-sky-100/80 font-bold">الكوينز</div>
+                  </div>
+                  <div class="rounded-2xl bg-slate-950/40 backdrop-blur border border-white/15 px-3.5 py-3 text-center">
+                    <div class="text-lg sm:text-xl font-black text-emerald-300">Lv.${this.level}</div>
+                    <div class="text-[11px] text-sky-100/80 font-bold">المستوى</div>
+                  </div>
+                  <div class="rounded-2xl bg-slate-950/40 backdrop-blur border border-white/15 px-3.5 py-3 text-center">
+                    <div class="text-lg sm:text-xl font-black text-sky-300">${this.xp}</div>
+                    <div class="text-[11px] text-sky-100/80 font-bold">الخبرة XP</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
+            ${games.map((g, idx) => `
+              <button data-nav="${g.id}" class="game-card-pro group relative overflow-hidden text-start p-5 rounded-3xl border border-teal-700/50 hover:border-emerald-400/90 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-4">
+                <div class="flex items-center justify-between">
+                  <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400/25 via-teal-500/15 to-sky-500/25 border border-emerald-300/30 flex items-center justify-center text-2xl shadow-inner group-hover:scale-110 group-hover:rotate-3 transition-transform">${g.icon}</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white/5 text-sky-200/70">#${String(idx + 1).padStart(2, '0')}</span>
+                    <span class="text-[11px] font-black px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">${g.badge}</span>
+                  </div>
+                </div>
+                <div>
+                  <h2 class="text-lg font-black text-white group-hover:text-emerald-300 transition-colors">${g.title}</h2>
+                  <p class="text-xs sm:text-sm text-sky-100/75 mt-1.5 leading-relaxed">${g.desc}</p>
+                </div>
+                <div class="pt-3 border-t border-teal-700/40 flex items-center justify-between text-xs font-extrabold text-emerald-300">
+                  <span>ابدأ اللعب الآن</span>
+                  <span class="w-7 h-7 rounded-xl bg-emerald-500/15 group-hover:bg-emerald-500 group-hover:text-slate-950 flex items-center justify-center transition-colors">←</span>
+                </div>
+              </button>
+            `).join('')}
+          </section>
+
+          <!-- خط فاصل واضح قبل مواعيد المباريات اليومية -->
+          <hr class="border-t-2 border-teal-300 dark:border-teal-800 my-8" />
+
+          <section class="glass-stadium rounded-3xl border border-teal-500/35 p-5 sm:p-6 shadow-xl">
+              ${matchesList.map(m => `
+                <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-900/50 border border-teal-200/60 dark:border-teal-800">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200">${m.league}</span>
+                  <div class="flex items-center gap-3 font-extrabold text-base sm:text-lg">
+                    ${formatEntityWithIcon(m.home)}
+                    <span class="px-3 py-1 rounded-xl bg-sky-900 text-white dark:bg-emerald-700 text-sm">${m.time}</span>
+                    ${formatEntityWithIcon(m.away)}
+                  </div>
+                  <span class="text-xs text-slate-600 dark:text-sky-200/75 font-semibold">${m.channel}</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      renderClubGuessView() {
+        const clubs = [
+          { stars: ['بوكايو ساكا', 'مارتن أوديغارد', 'ويليام ساليبا'], ans: 'أرسنال', opts: ['أرسنال', 'تشيلسي', 'توتنهام', 'نيوكاسل'] },
+          { stars: ['كيليان مبابي', 'فينيسيوس جونيور', 'جود بيلينغهام'], ans: 'ريال مدريد', opts: ['أتلتيكو مدريد', 'ريال مدريد', 'برشلونة', 'إشبيلية'] },
+          { stars: ['إمام عاشور', 'وسام أبو علي', 'محمد الشناوي'], ans: 'الأهلي', opts: ['الزمالك', 'بيراميدز', 'الأهلي', 'المصري'] }
+        ];
+        const cur = clubs[this.clubGuessIdx % clubs.length];
+        return `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">${this.t('backHome')}</button>
+              <h2 class="text-xl font-black">خمن النادي من النجوم</h2>
+              <button id="nextClubGuessBtn" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black">التالي →</button>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+              <div class="text-sm font-bold text-slate-500">أبرز نجوم النادي:</div>
+              <div class="flex flex-wrap gap-2">
+                ${cur.stars.map(s => `<span class="px-4 py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 font-black text-sm">${s}</span>`).join('')}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                ${cur.opts.map(opt => `
+                  <button data-club-ans="${opt}" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 text-start font-black">${formatEntityWithIcon(opt)}</button>
+                `).join('')}
+              </div>
+              ${this.clubGuessFeedback ? `<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">${this.clubGuessFeedback}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      renderHigherLowerView() {
+        const [p1, p2] = this.higherLowerPair;
+        return `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">${this.t('backHome')}</button>
+              <h2 class="text-xl font-black">أعلى أو أقل في التقييم</h2>
+              <button id="refreshHlBtn" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-black">مقارنة جديدة</button>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 text-center space-y-4">
+              <p class="font-bold text-slate-500">أي اللاعبين يملك تقييماً أعلى؟</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button data-hl-pick="0" class="p-5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:border-emerald-500 border-2 border-transparent font-black text-lg">
+                  <div>${p1.name}</div>
+                  <div class="text-xs text-slate-500 mt-1 flex justify-center">${formatEntityWithIcon(p1.club)}</div>
+                </button>
+                <button data-hl-pick="1" class="p-5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:border-emerald-500 border-2 border-transparent font-black text-lg">
+                  <div>${p2.name}</div>
+                  <div class="text-xs text-slate-500 mt-1 flex justify-center">${formatEntityWithIcon(p2.club)}</div>
+                </button>
+              </div>
+              ${this.higherLowerMsg ? `<div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 font-black text-sm">${this.higherLowerMsg}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      renderTransfersView() {
+        const list = [
+          { q: 'إلى أي نادٍ انتقل كيليان مبابي؟', opts: ['باريس سان جيرمان', 'ريال مدريد', 'ليفربول', 'ميلان'], ans: 'ريال مدريد' },
+          { q: 'أين يلعب عمر مرموش؟', opts: ['آينتراخت فرانكفورت', 'ليون', 'بشكتاش', 'الجزيرة'], ans: 'آينتراخت فرانكفورت' },
+          { q: 'إلى أي نادٍ انتقل ميكيل ميرينو؟', opts: ['ريال سوسيداد', 'أرسنال', 'أتلتيكو مدريد', 'إنتر ميلان'], ans: 'أرسنال' }
+        ];
+        const cur = list[this.transferIdx % list.length];
+        return `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">${this.t('backHome')}</button>
+              <h2 class="text-xl font-black">تحدي انتقالات الأندية</h2>
+              <button id="nextTransferBtn" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black">التالي →</button>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+              <h3 class="text-lg font-black">${cur.q}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${cur.opts.map(o => `<button data-tr-ans="${o}" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 text-start font-extrabold">${formatEntityWithIcon(o)}</button>`).join('')}
+              </div>
+              ${this.transferFeedback ? `<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">${this.transferFeedback}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      renderHattrickView() {
+        return `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">${this.t('backHome')}</button>
+              <h2 class="text-xl font-black">تحدي الهاتريك الكروي</h2>
+              <span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-black text-sm">سلسلة: ${this.hattrickScore}/3</span>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 text-center space-y-4">
+              <p class="font-bold text-slate-600 dark:text-slate-300">سجّل 3 أهداف متتالية بإجاباتك الكروية لتحقيق هاتريك (+50 كوين إضافية)!</p>
+              <button id="scoreGoalBtn" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black">⚽ سجل هدفاً الآن</button>
+              ${this.hattrickMsg ? `<div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 font-black text-sm">${this.hattrickMsg}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      renderNationView() {
+        const items = [
+          { player: 'أشرف حكيمي', ans: 'المغرب', opts: ['المغرب', 'تونس', 'الجزائر', 'مصر'] },
+          { player: 'إيرلينغ هالاند', ans: 'النرويج', opts: ['السويد', 'النرويج', 'الدنمارك', 'هولندا'] },
+          { player: 'فيديريكو فالفيردي', ans: 'الأوروغواي', opts: ['الأرجنتين', 'البرازيل', 'الأوروغواي', 'تشيلي'] }
+        ];
+        const cur = items[this.nationIdx % items.length];
+        return `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-sky-950/60 p-4 rounded-2xl border border-teal-200 dark:border-teal-800">
+              <button data-nav="home" class="px-3 py-2 rounded-xl bg-sky-100 dark:bg-sky-900 font-bold text-sm">${this.t('backHome')}</button>
+              <h2 class="text-xl font-black">خمن جنسية النجم</h2>
+              <button id="nextNationBtn" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black">التالي →</button>
+            </div>
+            <div class="bg-white dark:bg-sky-950/60 rounded-3xl border border-teal-200 dark:border-teal-800 p-6 space-y-4">
+              <h3 class="text-xl font-black text-emerald-700 dark:text-emerald-300">ما منتخب / جنسية اللاعب: ${cur.player}؟</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${cur.opts.map(o => `
+                  <button data-nation-ans="${o}" class="p-4 rounded-2xl bg-sky-50 dark:bg-sky-900/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-start font-extrabold">${formatEntityWithIcon(o)}</button>
+                `).join('')}
+              </div>
+              ${this.nationFeedback ? `<div class="p-3 rounded-xl bg-teal-50 dark:bg-teal-950/60 font-bold text-sm">${this.nationFeedback}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      renderNumbersView() {
+        return `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center gap-2">
+                <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">← الرئيسية</button>
+                <h2 class="text-xl font-black">مزايدة الأرقام</h2>
+              </div>
+              <button data-num-reset="1" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">إعداد جديد</button>
+            </div>
+
+            ${this.numStage === 'setup' ? `
+              <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+                <div>
+                  <label class="block text-sm font-black mb-2">1. اختر عدد اللاعبين:</label>
+                  <div class="flex flex-wrap gap-2">
+                    ${[1, 2, 3, 4].map(n => `
+                      <button data-num-count="${n}" class="px-4 py-2 rounded-xl font-black text-sm ${this.numPlayersCount === n ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${n} لاعب</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-black mb-2">2. اختر الوقت (من 30 ثانية حتى 5 دقائق):</label>
+                  <div class="flex flex-wrap gap-2">
+                    ${[
+                      { sec: 30, label: '30 ثانية' },
+                      { sec: 60, label: 'دقيقة' },
+                      { sec: 120, label: 'دقيقتان' },
+                      { sec: 180, label: '3 دقائق' },
+                      { sec: 300, label: '5 دقائق' }
+                    ].map(t => `
+                      <button data-num-time="${t.sec}" class="px-4 py-2 rounded-xl font-black text-sm ${this.numDuration === t.sec ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${t.label}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-black mb-2">3. أسماء اللاعبين:</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${Array.from({ length: this.numPlayersCount }).map((_, i) => `
+                      <input data-num-name-idx="${i}" type="text" value="${this.numNames[i] || ''}" placeholder="اسم اللاعب ${i + 1}" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm" />
+                    `).join('')}
+                  </div>
+                </div>
+
+                <button id="toNumBidsBtn" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black">
+                  موافق — الانتقال للمزايدة
+                </button>
+              </div>
+            ` : this.numStage === 'bidding' ? `
+              <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+                <h3 class="text-lg font-black">حدد رقم المزايدة لكل لاعب (صاحب أعلى رقم يدخل اللعبة):</h3>
+                ${Array.from({ length: this.numPlayersCount }).map((_, i) => `
+                  <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800">
+                    <span class="font-extrabold">${this.numNames[i] || 'لاعب ' + (i + 1)}</span>
+                    <div class="flex items-center gap-3">
+                      <button data-bid-p="${i}:-1" class="w-9 h-9 rounded-xl bg-rose-500 text-white font-black">-</button>
+                      <span class="text-xl font-black w-8 text-center">${this.numBids[i]}</span>
+                      <button data-bid-p="${i}:1" class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-black">+</button>
+                    </div>
+                  </div>
+                `).join('')}
+                <button id="enterNumGameBtn" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black">
+                  ادخل إلى اللعبة (للرقم الأعلى فقط)
+                </button>
+              </div>
+            ` : `
+              <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 text-center space-y-4">
+                <div class="flex items-center justify-between text-sm font-black">
+                  <span>المتنافس: ${this.numNames[this.numWinnerIdx]}</span>
+                  <span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900">⏱️ ${this.numTimeLeft} ثانية</span>
+                </div>
+                <div class="text-base font-bold text-slate-500">الرقم المطلوب: <span class="text-2xl font-black text-emerald-600">${this.numTarget}</span></div>
+                <div class="text-5xl font-black">${this.numCurrent}</div>
+
+                <div class="flex justify-center gap-4">
+                  <button data-num-step="-1" class="w-14 h-14 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-2xl font-black">-</button>
+                  <button data-num-step="1" class="w-14 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-2xl font-black">+</button>
+                </div>
+
+                <button id="finishNumGameBtn" class="px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-black">
+                  تأكيد النتيجة الآن
+                </button>
+
+                ${this.numOutcome ? `
+                  <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 font-black text-base">${this.numOutcome}</div>
+                ` : ''}
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      renderCareerView() {
+        const item = CAREER_CHALLENGES[this.careerIdx % CAREER_CHALLENGES.length];
+        const MAX_SUGGESTIONS = 6;
+        const suggestions = this.careerInput.trim()
+          ? this.getLimitedPlayers(this.careerInput, MAX_SUGGESTIONS)
+          : [];
+
+        return `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center gap-2">
+                <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">← الرئيسية</button>
+                <h2 class="text-xl font-black">خمن اللعيب من مسيرته</h2>
+              </div>
+              <button id="nextCareerBtn" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black">اللاعب التالي →</button>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+              <div class="text-sm font-bold text-slate-500">الأندية التي لعب لها هذا اللاعب:</div>
+              <div class="flex flex-wrap gap-2">
+                ${item.career.map(c => `<span class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 font-extrabold text-sm">${formatEntityWithIcon(c)}</span>`).join('')}
+              </div>
+
+              <div class="relative">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-1.5">
+                  <span>اكتب اسم اللاعب أو أول حرف (الحد الأقصى للعرض: ${MAX_SUGGESTIONS} لاعبين)</span>
+                  ${suggestions.length ? `<span class="text-emerald-500">ظاهر: ${suggestions.length} لاعبين</span>` : ''}
+                </div>
+                <div class="flex flex-wrap gap-1.5 mb-2">
+                  ${['ALL', 'أرسنال', 'ليفربول', 'ريال مدريد', 'برشلونة', 'مانشستر سيتي', 'الأهلي'].map(clubName => `
+                    <button data-club-filter="${clubName}" class="px-2.5 py-1 rounded-lg text-xs font-black ${this.selectedClubFilter === clubName ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${clubName === 'ALL' ? 'كل الأندية' : clubName}</button>
+                  `).join('')}
+                </div>
+                <input id="careerGuessInput" type="text" value="${this.careerInput}" placeholder="اكتب اسم اللاعب أو أول حرف..." class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm" />
+                ${suggestions.length ? `
+                  <div class="mt-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800">
+                    ${suggestions.map(s => `
+                      <button data-career-pick="${s.name}" class="w-full text-right px-4 py-2 text-sm font-bold hover:bg-emerald-50 dark:hover:bg-emerald-900/30">${s.name}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <button id="submitCareerBtn" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black">تحقق من الإجابة</button>
+              ${this.careerStatus ? `<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">${this.careerStatus}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      renderQuizView() {
+        const q = QUESTIONS_DB[this.qIndex % QUESTIONS_DB.length];
+        return `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">← الرئيسية</button>
+              <h2 class="text-xl font-black">أسئلة كأس العالم والأبطال</h2>
+              <span class="text-xs font-bold text-slate-500">سؤال ${(this.qIndex % QUESTIONS_DB.length) + 1} / ${QUESTIONS_DB.length}</span>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+              <h3 class="text-xl font-black">${q.q}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${q.opts.map((opt, idx) => `
+                  <button data-quiz-ans="${idx}" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 text-right font-extrabold">${opt}</button>
+                `).join('')}
+              </div>
+
+              ${this.qFeedback ? `
+                <div class="p-3.5 rounded-xl font-bold text-sm ${this.qFeedback.ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">
+                  ${this.qFeedback.msg}
+                </div>
+              ` : ''}
+
+              <button id="nextQuizBtn" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-black text-sm">السؤال التالي →</button>
+            </div>
+          </div>
+        `;
+      }
+
+      renderSpeedView() {
+        const q = QUESTIONS_DB[this.qIndex % QUESTIONS_DB.length];
+        return `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">← الرئيسية</button>
+              <div class="font-black text-amber-600">⏱️ ${this.speedTime} ثانية</div>
+              <div class="font-black text-emerald-600">النقاط: ${this.speedScore}</div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+              ${this.speedActive ? `
+                <h3 class="text-xl font-black">${q.q}</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${q.opts.map((opt, idx) => `
+                    <button data-speed-ans="${idx}" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 text-right font-extrabold">${opt}</button>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="text-center space-y-3 py-4">
+                  <h3 class="text-2xl font-black">انتهى تحدي الـ 60 ثانية!</h3>
+                  <p class="font-bold text-emerald-600">إجاباتك الصحيحة: ${this.speedScore}</p>
+                  <button id="restartSpeedBtn" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-black">إعادة التحدي</button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      renderLevelsView() {
+        const progress = this.xp % 100;
+        return `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">← الرئيسية</button>
+              <h2 class="text-xl font-black">لعبة الليفيلات والخبرة</h2>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+              <div class="flex items-center justify-between font-black text-lg">
+                <span>المستوى الحالي: Level ${this.level}</span>
+                <span>الخبرة الكلية: ${this.xp} XP</span>
+              </div>
+              <div class="w-full h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full bg-emerald-600 transition-all" style="width:${progress}%"></div>
+              </div>
+              <p class="text-sm text-slate-500">اجمع 100 نقطة خبرة للانتقال إلى المستوى التالي واكسب 20 كوين مع كل إجابة صحيحة.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      renderTanasorView() {
+        const game = TANASOR_GAMES[this.tanasorIdx % TANASOR_GAMES.length];
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center gap-2">
+                <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">← الرئيسية</button>
+                <h2 class="text-xl font-black">تناصر تحدي — لعبة ${game.id} من 12</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-black text-sm">⏱️ ${this.tanasorTime} ث</span>
+                <button id="prevTanasorBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">السابق</button>
+                <button id="nextTanasorBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">التالي</button>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+              <div>
+                <h3 class="text-2xl font-black text-emerald-600 dark:text-emerald-400">${game.title}</h3>
+                <p class="text-sm text-slate-500 mt-1">${game.desc}</p>
+                <div class="mt-3 p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 font-black text-base">
+                  المطلوب: ${formatEntityWithIcon(game.prompt)}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                ${this.tanasorPlayers.map((name, i) => `
+                  <button data-tan-p="${i}" class="px-3.5 py-2 rounded-xl text-sm font-black ${this.tanasorCurrentPlayer === i ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">
+                    ${name}: ${this.tanasorScores[i]} نقطة
+                  </button>
+                `).join('')}
+                <button id="addTanasorPlayerBtn" class="px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 font-black text-sm">+ إضافة لاعب</button>
+              </div>
+
+              <div>
+                <input id="tanasorAnswerInput" type="text" value="${this.tanasorInput}" placeholder="اكتب الإجابة / اللاعب..." class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm" />
+              </div>
+
+              <button id="checkTanasorBtn" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm">
+                تحقق من الإجابة تلقائياً
+              </button>
+
+              ${this.tanasorMark ? `
+                <div class="p-3 rounded-xl font-bold text-sm ${this.tanasorMark.ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">
+                  ${this.tanasorMark.text}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      renderSquadView() {
+        const slots = FORMATIONS[this.formation] || FORMATIONS['4-3-3'];
+        const activeSquad = this.activeSlot && this.activeSlot.playerTurn === 2 ? this.squadP2 : this.squadP1;
+        const activeSlotMeta = this.activeSlot ? slots.find(s => s.key === this.activeSlot.slotKey) : null;
+        const candidates = activeSlotMeta
+          ? this.getLimitedPlayers(this.searchQuery, 8).filter(p => p.pos === activeSlotMeta.pos)
+          : [];
+
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center gap-2">
+                <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">${this.t('backHome')}</button>
+                <h2 class="text-xl font-black">تشكيلة لعيبة وماتشات</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <button data-squad-mode="1p" class="px-3 py-2 rounded-xl text-xs font-black ${this.squadMode === '1p' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">1 لاعب</button>
+                <button data-squad-mode="2p" class="px-3 py-2 rounded-xl text-xs font-black ${this.squadMode === '2p' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">2 لاعبين</button>
+                <select id="formationSelect" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-black">
+                  ${Object.keys(FORMATIONS).map(f => `<option value="${f}" ${this.formation === f ? 'selected' : ''}>${f}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div class="lg:col-span-2 pitch-bg rounded-3xl min-h-[460px] p-4">
+                ${slots.map(s => {
+                  const turn = this.squadMode === '2p' && this.activeSlot ? this.activeSlot.playerTurn : 1;
+                  const chosen = (turn === 2 ? this.squadP2 : this.squadP1)[s.key];
+                  const isSelected = this.activeSlot && this.activeSlot.slotKey === s.key;
+                  return `
+                    <button data-slot="${turn}:${s.key}" style="top:${s.top};left:${s.left};" class="-translate-x-1/2 -translate-y-1/2 absolute px-2.5 py-1.5 rounded-xl text-xs font-black shadow-lg border transition ${isSelected ? 'bg-amber-400 text-slate-950 border-white scale-105' : chosen ? 'bg-slate-950/90 text-white border-emerald-400' : 'bg-slate-900/75 text-emerald-200 border-white/40'}">
+                      <div>${chosen ? chosen.name : s.label}</div>
+                      <div class="text-[10px] opacity-80">${chosen ? `${chosen.pos} • ${chosen.rating}` : s.pos}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 space-y-4">
+                <h3 class="font-black text-base">
+                  ${activeSlotMeta ? `اختر لاعب مركز (${activeSlotMeta.pos}) لخانة ${activeSlotMeta.label}` : 'اضغط على أي مركز في الملعب لاختيار لاعب'}
+                </h3>
+                ${activeSlotMeta ? `
+                  <input id="squadSearchInput" type="text" value="${this.searchQuery}" placeholder="ابحث بالاسم أو الحرف الأول..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold" />
+                  <div class="space-y-2 max-h-64 overflow-y-auto">
+                    ${candidates.length ? candidates.map(p => `
+                      <button data-pick-player="${p.id}" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-start text-sm font-bold">
+                        <span>${p.name} <span class="text-xs text-slate-400">(${formatEntityWithIcon(p.club)})</span></span>
+                        <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-black">${p.rating}</span>
+                      </button>
+                    `).join('') : `<div class="text-xs text-slate-500">لا يوجد لاعبون مطابقون لهذا المركز.</div>`}
+                  </div>
+                ` : `
+                  <div class="text-xs text-slate-500 leading-relaxed">
+                    • كل مركز يسمح بلاعبيه المطابقين فقط (GK / DEF / MID / FWD).<br/>
+                    • أكمل 11 لاعباً ثم اضغط "ابدأ المباراة" لمحاكاة النتيجة وكسب الكوينز.
+                  </div>
+                `}
+
+                <button id="playSquadMatchBtn" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm">
+                  ⚽ ابدأ المباراة
+                </button>
+
+                ${this.matchResult ? (
+                  this.matchResult.error
+                    ? `<div class="p-3 rounded-xl bg-rose-100 text-rose-900 text-xs font-bold">${this.matchResult.error}</div>`
+                    : `<div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-400/40 text-center space-y-1">
+                        <div class="text-xs font-bold text-slate-500">نتيجة المباراة</div>
+                        <div class="text-lg font-black">${this.matchResult.home} (${this.matchResult.p1Avg}) ${this.matchResult.g1} - ${this.matchResult.g2} (${this.matchResult.oppAvg}) ${this.matchResult.away}</div>
+                      </div>`
+                ) : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      renderPacksView() {
+        const freeReady = this.canClaimFreePack();
+        const slots = FORMATIONS[this.formation] || FORMATIONS['4-3-3'];
+
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center gap-2">
+                <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">${this.t('backHome')}</button>
+                <h2 class="text-xl font-black">باكات ألتيميت تيم</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <button data-pack-tab="store" class="px-3.5 py-2 rounded-xl text-xs font-black ${this.packTab === 'store' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">متجر الباكات</button>
+                <button data-pack-tab="club" class="px-3.5 py-2 rounded-xl text-xs font-black ${this.packTab === 'club' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">تشكيلتي والدكة (${this.packBench.length})</button>
+              </div>
+            </div>
+
+            ${this.packTab === 'store' ? `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="text-2xl mb-2">🎁</div>
+                    <h3 class="font-black text-lg">باك مجاني كل ساعة</h3>
+                    <p class="text-xs text-slate-500 mt-1">3 لاعبين متنوعين مجاناً</p>
+                  </div>
+                  <button data-open-pack="free" ${!freeReady ? 'disabled' : ''} class="w-full py-2.5 rounded-xl font-black text-sm ${freeReady ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'}">
+                    ${freeReady ? 'فتح الباك المجاني' : `متاح بعد ${this.getFreePackRemainingText()}`}
+                  </button>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="text-2xl mb-2">⭐</div>
+                    <h3 class="font-black text-lg">باك نجوم (83+)</h3>
+                    <p class="text-xs text-slate-500 mt-1">3 لاعبين بتقييم 83 أو أعلى — 100 كوين</p>
+                  </div>
+                  <button data-open-pack="icon" ${this.coins < 100 ? 'disabled' : ''} class="w-full py-2.5 rounded-xl font-black text-sm ${this.coins >= 100 ? 'bg-sky-600 hover:bg-sky-700 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'}">
+                    فتح مقابل 100 كوين
+                  </button>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="text-2xl mb-2">👑</div>
+                    <h3 class="font-black text-lg">باك ذهبي خارق (86+)</h3>
+                    <p class="text-xs text-slate-500 mt-1">5 لاعبين بتقييم 86 أو أعلى — 500 كوين</p>
+                  </div>
+                  <button data-open-pack="gold" ${this.coins < 500 ? 'disabled' : ''} class="w-full py-2.5 rounded-xl font-black text-sm ${this.coins >= 500 ? 'bg-amber-500 hover:bg-amber-600 text-slate-950' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'}">
+                    فتح مقابل 500 كوين
+                  </button>
+                </div>
+              </div>
+
+              ${this.openedPackCards.length ? `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+                  <h3 class="font-black text-base">اللاعبون الذين حصلت عليهم:</h3>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                    ${this.openedPackCards.map(p => `
+                      <div class="p-3.5 rounded-2xl bg-slate-900 text-white border border-emerald-500/40 text-center space-y-1">
+                        <div class="text-xl font-black text-emerald-400">${p.rating}</div>
+                        <div class="font-black text-sm">${p.name}</div>
+                        <div class="text-[11px] text-slate-300">${p.pos} • ${p.club}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            ` : `
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="lg:col-span-2 pitch-bg rounded-3xl min-h-[420px] p-4">
+                  ${slots.map(s => {
+                    const starter = this.packLineup[s.key];
+                    const selected = this.packActiveSlot === s.key;
+                    return `
+                      <button data-pack-slot="${s.key}" style="top:${s.top};left:${s.left};" class="-translate-x-1/2 -translate-y-1/2 absolute px-2.5 py-1.5 rounded-xl text-xs font-black border ${selected ? 'bg-amber-400 text-slate-950 border-white' : 'bg-slate-950/85 text-white border-emerald-400/60'}">
+                        <div>${starter ? starter.name : s.label}</div>
+                        <div class="text-[10px]">${starter ? `${starter.pos} • ${starter.rating}` : s.pos}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                  <h3 class="font-black text-sm">
+                    ${this.packActiveSlot ? `اختر بديلاً من الدكة لمركز (${this.packActiveSlot}):` : 'اختر مركزاً في الملعب ثم بدّله من الدكة'}
+                  </h3>
+                  <div class="space-y-2 max-h-60 overflow-y-auto">
+                    ${this.packBench.length ? this.packBench.map((b, idx) => `
+                      <button data-bench-swap="${idx}" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-start text-xs font-bold">
+                        <span>${b.name} (${b.pos})</span>
+                        <span class="font-black text-emerald-500">${b.rating}</span>
+                      </button>
+                    `).join('') : `<div class="text-xs text-slate-500">افتح باكات لإضافة لاعبين إلى الدكة.</div>`}
+                  </div>
+                  <button id="packMatchBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm">
+                    العب مباراة بالتشكيلة
+                  </button>
+                  ${this.packMatchResult ? `
+                    <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-center font-black text-sm">
+                      ${this.packMatchResult.home} ${this.packMatchResult.g1} - ${this.packMatchResult.g2} ${this.packMatchResult.away}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      renderAuctionView() {
+        const target = this.auctionTarget;
+        return `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <button data-nav="home" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">${this.t('backHome')}</button>
+              <h2 class="text-xl font-black">مزايدات اللاعبين (1.5 مليار)</h2>
+              <span class="text-xs font-black text-emerald-400">ميزانيتك: $${(this.auctionBudget / 1000000).toFixed(0)}M</span>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-5 text-center">
+              <div class="space-y-1">
+                <div class="text-xs font-bold text-slate-400">${target.pos} • ${target.nation}</div>
+                <h3 class="text-2xl font-black text-emerald-400">${target.name}</h3>
+                <div class="text-sm font-bold flex justify-center">${formatEntityWithIcon(target.club)}</div>
+              </div>
+
+              <div class="text-3xl font-black text-amber-400">
+                السعر الحالي: $${(this.auctionCurrentBid / 1000000).toFixed(0)}M
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-2">
+                <button data-bid-step="25000000" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm">+25M</button>
+                <button data-bid-step="50000000" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm">+50M</button>
+                <button data-bid-step="100000000" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm">+100M</button>
+                <button id="winAuctionBtn" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-sm">حسم المزاد</button>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">${this.auctionLog}</div>
+              <div class="text-xs text-slate-400">اللاعبون الذين فزت بهم: ${this.auctionWonByUser.length ? this.auctionWonByUser.map(p => p.name).join('، ') : 'لا يوجد بعد'}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      renderAiDrawer() {
+        if (!this.aiOpen) return '';
+        return `
+          <div class="fixed bottom-4 left-4 z-40 w-[92vw] max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[75vh]">
+            <div class="px-4 py-3 bg-indigo-600 text-white flex items-center justify-between font-black">
+              <span>🤖 مساعد الكورة الذكي</span>
+              <button id="closeAiBtn" class="px-2 py-0.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-sm">✕</button>
+            </div>
+            <div class="p-3 space-y-2 overflow-y-auto flex-1 text-sm">
+              ${this.aiMessages.map(m => `
+                <div class="p-3 rounded-2xl ${m.role === 'user' ? 'bg-emerald-600 text-white mr-6' : 'bg-slate-100 dark:bg-slate-800 ml-6'} font-semibold">
+                  ${m.text}
+                </div>
+              `).join('')}
+            </div>
+            <div class="p-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+              <input id="aiChatInput" type="text" value="${this.aiInput}" placeholder="اسأل عن الكورة أو الماتشات..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold" />
+              <button id="sendAiBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm">إرسال</button>
+            </div>
+          </div>
+        `;
+      }
+
+      bindEvents() {
+        document.getElementById('themeToggleBtn')?.addEventListener('click', () => this.toggleTheme());
+        document.getElementById('langSelect')?.addEventListener('change', e => this.setLang(e.target.value));
+        document.getElementById('aiToggleBtn')?.addEventListener('click', () => {
+          this.aiOpen = !this.aiOpen;
+          this.render();
+        });
+        document.getElementById('closeAiBtn')?.addEventListener('click', () => {
+          this.aiOpen = false;
+          this.render();
+        });
+        document.getElementById('aiChatInput')?.addEventListener('input', e => {
+          this.aiInput = e.target.value;
+        });
+        document.getElementById('sendAiBtn')?.addEventListener('click', () => this.sendAiMessage());
+
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => this.navigate(btn.getAttribute('data-nav')));
+        });
+
+        document.getElementById('fixtureDatePicker')?.addEventListener('change', e => {
+          this.selectedMatchDate = e.target.value;
+          this.render();
+        });
+
+        document.querySelectorAll('[data-match-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.selectedMatchDate = btn.getAttribute('data-match-date');
+            this.render();
+          });
+        });
+
+        // تشكيلة الملعب
+        document.querySelectorAll('[data-squad-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.squadMode = btn.getAttribute('data-squad-mode');
+            this.render();
+          });
+        });
+        document.getElementById('formationSelect')?.addEventListener('change', e => {
+          this.formation = e.target.value;
+          this.activeSlot = null;
+          this.render();
+        });
+        document.querySelectorAll('[data-slot]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [turn, slotKey] = btn.getAttribute('data-slot').split(':');
+            this.selectSquadSlot(Number(turn), slotKey);
+          });
+        });
+        document.getElementById('squadSearchInput')?.addEventListener('input', e => {
+          this.searchQuery = e.target.value;
+          this.render();
+        });
+        document.querySelectorAll('[data-pick-player]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = PLAYERS_DB.find(item => item.id === btn.getAttribute('data-pick-player'));
+            if (p) this.assignPlayerToSlot(p);
+          });
+        });
+        document.getElementById('playSquadMatchBtn')?.addEventListener('click', () => this.simulateSquadMatch());
+
+        // الباكات
+        document.querySelectorAll('[data-pack-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.packTab = btn.getAttribute('data-pack-tab');
+            this.render();
+          });
+        });
+        document.querySelectorAll('[data-open-pack]').forEach(btn => {
+          btn.addEventListener('click', () => this.openPack(btn.getAttribute('data-open-pack')));
+        });
+        document.querySelectorAll('[data-pack-slot]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.packActiveSlot = btn.getAttribute('data-pack-slot');
+            this.render();
+          });
+        });
+        document.querySelectorAll('[data-bench-swap]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!this.packActiveSlot) return;
+            this.swapBenchWithSlot(Number(btn.getAttribute('data-bench-swap')), this.packActiveSlot);
+          });
+        });
+        document.getElementById('packMatchBtn')?.addEventListener('click', () => this.simulatePackMatch());
+
+        // المزايدة
+        document.querySelectorAll('[data-bid-step]').forEach(btn => {
+          btn.addEventListener('click', () => this.placeUserBid(Number(btn.getAttribute('data-bid-step'))));
+        });
+        document.getElementById('winAuctionBtn')?.addEventListener('click', () => this.finishPlayerAuction());
+
+        // مزايدة الأرقام
+        document.querySelectorAll('[data-num-reset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            clearInterval(this.numTimer);
+            this.numStage = 'setup';
+            this.render();
+          });
+        });
+        document.querySelectorAll('[data-num-count]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.numPlayersCount = Number(btn.getAttribute('data-num-count'));
+            this.render();
+          });
+        });
+        document.querySelectorAll('[data-num-time]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.numDuration = Number(btn.getAttribute('data-num-time'));
+            this.render();
+          });
+        });
+        document.querySelectorAll('[data-num-name-idx]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            this.numNames[Number(inp.getAttribute('data-num-name-idx'))] = e.target.value;
+          });
+        });
+        document.getElementById('toNumBidsBtn')?.addEventListener('click', () => {
+          this.numStage = 'bidding';
+          this.render();
+        });
+        document.querySelectorAll('[data-bid-p]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [idx, delta] = btn.getAttribute('data-bid-p').split(':').map(Number);
+            this.numBids[idx] = Math.max(1, (this.numBids[idx] || 1) + delta);
+            this.render();
+          });
+        });
+        document.getElementById('enterNumGameBtn')?.addEventListener('click', () => this.startNumbersAuction());
+        document.querySelectorAll('[data-num-step]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.numCurrent = Math.max(0, this.numCurrent + Number(btn.getAttribute('data-num-step')));
+            this.render();
+          });
+        });
+        document.getElementById('finishNumGameBtn')?.addEventListener('click', () => this.evaluateNumbersResult());
+
+        // خمن اللعيب من مسيرته
+        document.querySelectorAll('[data-club-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.selectedClubFilter = btn.getAttribute('data-club-filter');
+            this.render();
+          });
+        });
+        document.getElementById('careerGuessInput')?.addEventListener('input', e => {
+          this.careerInput = e.target.value;
+          this.render();
+        });
+        document.querySelectorAll('[data-career-pick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.careerInput = btn.getAttribute('data-career-pick');
+            this.render();
+          });
+        });
+        document.getElementById('submitCareerBtn')?.addEventListener('click', () => this.submitCareerGuess());
+        document.getElementById('nextCareerBtn')?.addEventListener('click', () => {
+          this.careerIdx += 1;
+          this.careerInput = '';
+          this.careerStatus = '';
+          this.render();
+        });
+
+        // الكويز والسرعة والليفيلات
+        document.querySelectorAll('[data-quiz-ans]').forEach(btn => {
+          btn.addEventListener('click', () => this.answerQuestion(Number(btn.getAttribute('data-quiz-ans'))));
+        });
+        document.getElementById('nextQuizBtn')?.addEventListener('click', () => this.nextQuestion());
+        document.querySelectorAll('[data-speed-ans]').forEach(btn => {
+          btn.addEventListener('click', () => this.answerSpeed(Number(btn.getAttribute('data-speed-ans'))));
+        });
+        document.getElementById('restartSpeedBtn')?.addEventListener('click', () => {
+          this.startSpeedChallenge();
+          this.render();
+        });
+
+        // تناصر تحدي
+        document.getElementById('prevTanasorBtn')?.addEventListener('click', () => {
+          this.tanasorIdx = (this.tanasorIdx - 1 + TANASOR_GAMES.length) % TANASOR_GAMES.length;
+          this.tanasorMark = null;
+          this.startTanasorTimer();
+          this.render();
+        });
+        document.getElementById('nextTanasorBtn')?.addEventListener('click', () => {
+          this.tanasorIdx = (this.tanasorIdx + 1) % TANASOR_GAMES.length;
+          this.tanasorMark = null;
+          this.startTanasorTimer();
+          this.render();
+        });
+        document.querySelectorAll('[data-tan-p]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.tanasorCurrentPlayer = Number(btn.getAttribute('data-tan-p'));
+            this.render();
+          });
+        });
+        document.getElementById('addTanasorPlayerBtn')?.addEventListener('click', () => {
+          const nextNum = this.tanasorPlayers.length + 1;
+          this.tanasorPlayers.push(`لاعب ${nextNum}`);
+          this.tanasorScores.push(0);
+          this.render();
+        });
+        document.getElementById('tanasorAnswerInput')?.addEventListener('input', e => {
+          this.tanasorInput = e.target.value;
+        });
+        document.getElementById('checkTanasorBtn')?.addEventListener('click', () => this.submitTanasorAnswer());
+
+        // الألعاب الإضافية الجديدة
+        document.querySelectorAll('[data-club-ans]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const clubs = ['أرسنال', 'ريال مدريد', 'الأهلي'];
+            const target = clubs[this.clubGuessIdx % clubs.length];
+            if (btn.getAttribute('data-club-ans') === target) {
+              this.addReward(20, 25);
+              this.clubGuessFeedback = 'إجابة صحيحة! +20 كوين';
+            } else {
+              this.penalizePoint();
+              this.clubGuessFeedback = 'إجابة خاطئة، حاول مرة أخرى.';
+            }
+            this.render();
+          });
+        });
+        document.getElementById('nextClubGuessBtn')?.addEventListener('click', () => {
+          this.clubGuessIdx += 1;
+          this.clubGuessFeedback = '';
+          this.render();
+        });
+
+        document.querySelectorAll('[data-hl-pick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pickIdx = Number(btn.getAttribute('data-hl-pick'));
+            const [a, b] = this.higherLowerPair;
+            const win = pickIdx === 0 ? a.rating >= b.rating : b.rating >= a.rating;
+            if (win) {
+              this.addReward(20, 20);
+              this.higherLowerMsg = `صحيح! (${a.name}: ${a.rating} مقابل ${b.name}: ${b.rating}) +20 كوين`;
+            } else {
+              this.penalizePoint();
+              this.higherLowerMsg = `غير صحيح (${a.name}: ${a.rating} مقابل ${b.name}: ${b.rating})`;
+            }
+            this.render();
+          });
+        });
+        document.getElementById('refreshHlBtn')?.addEventListener('click', () => {
+          this.higherLowerPair = this.pickDistinctPair();
+          this.higherLowerMsg = '';
+          this.render();
+        });
+
+        document.querySelectorAll('[data-nation-ans]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ansList = ['المغرب', 'النرويج', 'الأوروغواي'];
+            const target = ansList[this.nationIdx % ansList.length];
+            if (btn.getAttribute('data-nation-ans') === target) {
+              this.addReward(20, 25);
+              this.nationFeedback = 'جنسية صحيحة! +20 كوين';
+            } else {
+              this.penalizePoint();
+              this.nationFeedback = `الجنسية الصحيحة هي: ${target}`;
+            }
+            this.render();
+          });
+        });
+        document.getElementById('nextNationBtn')?.addEventListener('click', () => {
+          this.nationIdx += 1;
+          this.nationFeedback = '';
+          this.render();
+        });
+
+        document.querySelectorAll('[data-tr-ans]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ansList = ['ريال مدريد', 'آينتراخت فرانكفورت', 'أرسنال'];
+            const ok = btn.getAttribute('data-tr-ans') === ansList[this.transferIdx % ansList.length];
+            if (ok) {
+              this.addReward(20, 25);
+              this.transferFeedback = 'انتقال صحيح! +20 كوين';
+            } else {
+              this.penalizePoint();
+              this.transferFeedback = 'إجابة خاطئة.';
+            }
+            this.render();
+          });
+        });
+        document.getElementById('nextTransferBtn')?.addEventListener('click', () => {
+          this.transferIdx += 1;
+          this.transferFeedback = '';
+          this.render();
+        });
+
+        document.getElementById('scoreGoalBtn')?.addEventListener('click', () => {
+          this.hattrickScore += 1;
+          this.addReward(20, 20);
+          if (this.hattrickScore >= 3) {
+            this.addReward(50, 50);
+            this.hattrickMsg = '⚽⚽⚽ هاتريك مكتمل! حصلت على +50 كوين إضافية!';
+            this.hattrickScore = 0;
+          } else {
+            this.hattrickMsg = `هدف رائع! متبقٍ ${3 - this.hattrickScore} لتحقيق الهاتريك.`;
+          }
+          this.render();
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.koraApp = new KoraQuizApp();
+    });
+  </script>
+</body>
+</html>
